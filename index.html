@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>圣诞树留言箱</title>
+<meta name="description" content="种一棵圣诞树，让朋友们把祝福挂上去">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+:root{--red:#d93b3b;--gold:#f5c451;--green:#1f6f4a;--cream:#fff6e5;--ink:#2b1d14}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;color:var(--cream);
+  background:radial-gradient(ellipse at 50% 0%,#24476b 0%,#102238 45%,#08111f 100%);overflow-x:hidden;min-height:100%}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:22px 16px 120px;min-height:100vh}
+h1{font-size:26px;text-align:center;letter-spacing:2px;font-weight:800;text-shadow:0 2px 12px rgba(245,196,81,.45)}
+h1 .n{color:var(--gold)}
+.sub{text-align:center;opacity:.75;font-size:13px;margin-top:6px}
+.stage{position:relative;width:100%;aspect-ratio:4/5;margin:14px auto 0}
+.stage svg.tree{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
+.orn{position:absolute;transform:translate(-50%,-50%);cursor:pointer;font-size:24px;line-height:1;transition:transform .2s;animation:sway 3.5s ease-in-out infinite;user-select:none}
+.orn:active{transform:translate(-50%,-50%) scale(1.35)}
+.orn.ball{width:20px;height:20px;border-radius:50%;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.35),0 0 10px rgba(255,255,255,.25)}
+.orn.new{animation:pop .7s ease-out,sway 3.5s ease-in-out .7s infinite}
+@keyframes sway{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+@keyframes pop{0%{transform:translate(-50%,-260%) scale(.3);opacity:0}70%{transform:translate(-50%,-40%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+.light{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+.star{animation:glow 2.4s ease-in-out infinite;transform-origin:200px 52px}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffd76a)}50%{filter:drop-shadow(0 0 18px #ffe9a8)}}
+.count{text-align:center;margin-top:6px;font-size:14px;opacity:.85}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,rgba(8,17,31,.96),rgba(8,17,31,0));display:flex;gap:10px;justify-content:center}
+.btn{border:0;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,#e5484d,#b4232a);color:#fff;box-shadow:0 6px 20px rgba(217,59,59,.45);flex:1;max-width:260px}
+.btn.ghost{background:rgba(255,255,255,.12);color:var(--cream);border:1px solid rgba(255,255,255,.22)}
+.btn.gold{background:linear-gradient(135deg,#f7d57a,#e0a73a);color:#3b2608}
+.mask{position:fixed;inset:0;background:rgba(3,8,16,.62);backdrop-filter:blur(3px);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--cream);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease-out;max-height:86vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:18px;margin-bottom:12px}
+.sheet label{display:block;font-size:13px;color:#7a5c44;margin:10px 0 6px}
+.sheet input,.sheet textarea{width:100%;border:1.5px solid #e6d3b5;background:#fffdf8;border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none}
+.sheet input:focus,.sheet textarea:focus{border-color:var(--red)}
+.sheet textarea{height:96px;resize:none}
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker span{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;background:#f6ead6;cursor:pointer;border:2px solid transparent}
+.picker span.on{border-color:var(--red);background:#fff}
+.picker .dot{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62828)}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .btn{flex:1}
+.hint{font-size:12px;color:#a08670;margin-top:6px;text-align:right}
+.card{background:linear-gradient(160deg,#fffaf0,#fbe9cf);border-radius:18px;padding:22px 18px;position:relative;border:1px solid #f0d9b5}
+.card .big{font-size:44px;text-align:center}
+.card .txt{font-size:17px;line-height:1.7;margin:12px 0;white-space:pre-wrap;word-break:break-word}
+.card .from{text-align:right;color:#8a6a50;font-size:14px}
+.card .time{text-align:right;color:#b49a82;font-size:12px;margin-top:2px}
+.list .item{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed #e6d3b5}
+.list .item .e{font-size:22px;width:28px;text-align:center}
+.list .item .t{flex:1;font-size:14px;line-height:1.6;word-break:break-word}
+.list .item .t b{color:var(--red);font-weight:700;margin-right:4px}
+.list .del{color:#b4232a;font-size:12px;background:none;border:0;cursor:pointer}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center}
+.toast.show{opacity:1}
+.hero{text-align:center;margin-top:8px}
+.hero .create{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px;margin-top:10px}
+.hero input{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-family:inherit;text-align:center;margin-bottom:12px;background:#fff8ec;color:var(--ink);outline:none}
+.hero .btn{width:100%}
+.mine{margin-top:14px;font-size:13px;opacity:.85}
+.mine a{color:var(--gold);margin:0 6px}
+.owner{display:inline-block;background:var(--gold);color:#3b2608;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:middle;font-weight:700}
+.keybox{background:#f6ead6;border-radius:12px;padding:10px;font-size:12px;word-break:break-all;margin-top:8px;color:#5a4030}
+.empty{position:absolute;left:0;right:0;bottom:4%;text-align:center;font-size:13px;opacity:.75}
+.foot{text-align:center;font-size:11px;opacity:.4;margin-top:18px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap" id="app"></div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://tree-api.mindmap.us.ci/api';
+const ORN = {ball:'',star:'⭐',bell:'🔔',gift:'🎁',candy:'🍬',sock:'🧦',heart:'❤️',snow:'❄️'};
+const BALL_COLORS = ['#e5484d','#f5c451','#4aa8ff','#c86bff','#ff8fb1','#41d18a','#ff9f43'];
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const qs = new URLSearchParams(location.search);
+let TID = (qs.get('t')||'').replace(/[^a-z0-9]/g,'');
+let state = {name:'',messages:[],owner:false};
+let seen = new Set();
+
+// ---------- 存储 ----------
+const mine = () => JSON.parse(localStorage.getItem('xmas_trees')||'{}');
+const saveMine = (id,o) => { const m = mine(); m[id] = {...(m[id]||{}),...o}; localStorage.setItem('xmas_trees',JSON.stringify(m)); };
+// 树主专属链接里的 #k=xxx 会存进本机
+(function(){ const h = new URLSearchParams(location.hash.slice(1)); if (TID && h.get('k')) { saveMine(TID,{key:h.get('k')}); history.replaceState(null,'',location.pathname+location.search); } })();
+const myKey = () => (mine()[TID]||{}).key || '';
+
+// ---------- 工具 ----------
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove('show'),2200); }
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(s){ let h=2166136261; for (const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+function rnd(seed){ return ()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+function fmt(ts){ const d=new Date(ts); return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+async function api(path,opt={}){
+  const r = await fetch(API+path,{...opt,headers:{'Content-Type':'application/json',...(myKey()?{'X-Key':myKey()}:{}),...(opt.headers||{})}});
+  const d = await r.json().catch(()=>({error:'网络开小差了'}));
+  if (!r.ok) throw new Error(d.error||'出错了');
+  return d;
+}
+function sheet(html){ $('#sheet').innerHTML=html; $('#mask').classList.add('show'); }
+function closeSheet(){ $('#mask').classList.remove('show'); }
+$('#mask').addEventListener('click',e=>{ if(e.target.id==='mask') closeSheet(); });
+async function copy(t){ try{ await navigator.clipboard.writeText(t); toast('链接已复制，发给好友吧 🎄'); }catch{ prompt('长按复制这个链接',t); } }
+
+// ---------- 树 SVG ----------
+function treeSVG(){
+  let lights='';
+  const r=rnd(7);
+  for(let i=0;i<34;i++){
+    const y=90+r()*330, half=(y-60)*0.42, x=200+(r()*2-1)*half*0.92;
+    const c=['#ffe066','#ff6b6b','#74c0fc','#b197fc','#8ce99a'][i%5];
+    lights+=`<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" style="animation-delay:${(r()*1.6).toFixed(2)}s"/>`;
+  }
+  return `<svg class="tree" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e63"/><stop offset="1" stop-color="#15603d"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27885a"/><stop offset="1" stop-color="#0f4f31"/></linearGradient>
+    <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#6b3f22"/><stop offset="1" stop-color="#8a5532"/></linearGradient>
+  </defs>
+  <ellipse cx="200" cy="478" rx="150" ry="14" fill="rgba(255,255,255,.18)"/>
+  <rect x="180" y="418" width="40" height="52" rx="4" fill="url(#tr)"/>
+  <path d="M200 270 L345 430 Q200 445 55 430 Z" fill="url(#g2)"/>
+  <path d="M200 190 L320 340 Q200 356 80 340 Z" fill="url(#g1)"/>
+  <path d="M200 120 L292 255 Q200 270 108 255 Z" fill="url(#g2)"/>
+  <path d="M200 62 L262 175 Q200 188 138 175 Z" fill="url(#g1)"/>
+  <path d="M90 338 Q200 362 312 332" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <path d="M118 252 Q200 276 285 248" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <path d="M70 428 Q200 452 332 424" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
+  ${lights}
+  <g class="star"><path d="M200 26 l9.4 19 21 3 -15.2 14.8 3.6 20.9L200 73.8l-18.8 9.9 3.6-20.9L169.6 48l21-3z" fill="#ffd34d" stroke="#fff3b0" stroke-width="2"/></g>
+  <g transform="translate(70 440)"><rect width="38" height="30" rx="3" fill="#e5484d"/><rect x="16" width="6" height="30" fill="#f5c451"/></g>
+  <g transform="translate(292 444)"><rect width="34" height="26" rx="3" fill="#4aa8ff"/><rect x="14" width="6" height="26" fill="#fff"/></g>
+  <g transform="translate(250 452)"><rect width="28" height="20" rx="3" fill="#c86bff"/><rect x="11" width="5" height="20" fill="#f5c451"/></g>
+  </svg>`;
+}
+// 根据留言 id 计算挂在树上的位置（百分比）
+function posFor(m,i,n){
+  const r=rnd(hash(m.id));
+  const y=95+r()*325;              // 树身的 y 范围（viewBox 500 高）
+  const half=(y-58)*0.40;
+  const x=200+(r()*2-1)*half*0.88;
+  return {x:x/400*100,y:y/500*100};
+}
+function ornHTML(m,isNew){
+  const p=posFor(m);
+  const size = state.messages.length>120?18:state.messages.length>60?21:24;
+  const delay = (hash(m.id)%30)/10;
+  if(m.orn==='ball'){
+    const c=BALL_COLORS[hash(m.id)%BALL_COLORS.length];
+    return `<div class="orn ball ${isNew?'new':''}" data-id="${m.id}" style="left:${p.x}%;top:${p.y}%;background:${c};width:${size-4}px;height:${size-4}px;animation-delay:${isNew?'':'-'+delay+'s'}"></div>`;
+  }
+  return `<div class="orn ${isNew?'new':''}" data-id="${m.id}" style="left:${p.x}%;top:${p.y}%;font-size:${size}px;animation-delay:${isNew?'':'-'+delay+'s'}">${ORN[m.orn]||'⭐'}</div>`;
+}
+function ornIcon(o){ return o==='ball'?'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62828)"></span>':(ORN[o]||'⭐'); }
+
+// ---------- 首页 ----------
+function renderHome(){
+  const m=mine(); const ids=Object.keys(m);
+  app.innerHTML=`
+    <h1>🎄 圣诞树留言箱</h1>
+    <p class="sub">种一棵属于你的圣诞树，让朋友把祝福挂上去</p>
+    <div class="stage">${treeSVG()}</div>
+    <div class="hero">
+      <div class="create">
+        <input id="nm" maxlength="12" placeholder="你的名字 / 昵称">
+        <button class="btn primary" id="go" style="max-width:none">种下我的圣诞树</button>
+      </div>
+      ${ids.length?`<div class="mine">我的树：${ids.map(id=>`<a href="?t=${id}">${esc(m[id].name||id)}</a>`).join('')}</div>`:''}
+    </div>
+    <p class="foot">留言大家都能看到 · 请友善发言</p>`;
+  $('#go').onclick=async()=>{
+    const name=$('#nm').value.trim(); if(!name) return toast('先写上你的名字吧');
+    $('#go').disabled=true; $('#go').textContent='种树中…';
+    try{
+      const d=await api('/tree',{method:'POST',body:JSON.stringify({name})});
+      saveMine(d.id,{key:d.key,name});
+      location.href='?t='+d.id+'&new=1';
+    }catch(e){ toast(e.message); $('#go').disabled=false; $('#go').textContent='种下我的圣诞树'; }
+  };
+}
+
+// ---------- 树页 ----------
+function shareUrl(){ return location.origin+location.pathname+'?t='+TID; }
+function renderTree(){
+  const n=state.messages.length;
+  app.innerHTML=`
+    <h1><span class="n">${esc(state.name)}</span> 的圣诞树${state.owner?'<span class="owner">树主</span>':''}</h1>
+    <p class="sub">点一点树上的装饰，看看大家的祝福</p>
+    <div class="stage" id="stage">${treeSVG()}${state.messages.map(m=>ornHTML(m,false)).join('')}
+      ${n?'':'<div class="empty">树上还空空的，来挂第一个祝福吧 ✨</div>'}</div>
+    <p class="count">已经挂了 <b style="color:var(--gold)">${n}</b> 个祝福 · <a href="#" id="all" style="color:var(--gold)">看全部留言</a></p>
+    <p class="foot"><a href="./" style="color:inherit">我也要种一棵</a></p>`;
+  state.messages.forEach(m=>seen.add(m.id));
+  bindOrns();
+  $('#all').onclick=e=>{e.preventDefault();showAll();};
+  renderBar();
+}
+function bindOrns(){ document.querySelectorAll('.orn').forEach(o=>o.onclick=()=>showMsg(o.dataset.id)); }
+function renderBar(){
+  let b=$('.bar'); if(!b){ b=document.createElement('div'); b.className='bar'; document.body.appendChild(b); }
+  b.innerHTML=`<button class="btn ghost" id="share">分享</button><button class="btn primary" id="add">🎁 挂一个祝福</button>${state.owner?'<button class="btn ghost" id="mgr">管理</button>':''}`;
+  $('#share').onclick=()=>copy(shareUrl());
+  $('#add').onclick=showAdd;
+  if(state.owner) $('#mgr').onclick=showOwner;
+}
+function addOrn(m){
+  const st=$('#stage'); if(!st) return;
+  st.querySelector('.empty')?.remove();
+  st.insertAdjacentHTML('beforeend',ornHTML(m,true));
+  bindOrns();
+  $('.count b').textContent=state.messages.length;
+}
+function showMsg(id){
+  const m=state.messages.find(x=>x.id===id); if(!m) return;
+  sheet(`<div class="card"><div class="big">${ornIcon(m.orn).replace('18px','42px').replace('18px','42px')}</div>
+    <div class="txt">${esc(m.text)}</div><div class="from">—— ${esc(m.nick)}</div><div class="time">${fmt(m.ts)}</div></div>
+    <div class="row">${state.owner?`<button class="btn ghost" style="color:#b4232a;border-color:#e6b4b4" id="del">删除</button>`:''}<button class="btn gold" id="ok">收下祝福</button></div>`);
+  $('#ok').onclick=closeSheet;
+  if(state.owner) $('#del').onclick=()=>del(id);
+}
+function showAdd(){
+  let orn='ball';
+  sheet(`<h3>给 ${esc(state.name)} 挂一个祝福 🎄</h3>
+    <label>选一个装饰</label>
+    <div class="picker" id="pk">${Object.keys(ORN).map(k=>`<span data-k="${k}" class="${k==='ball'?'on':''}">${k==='ball'?'<i class="dot"></i>':ORN[k]}</span>`).join('')}</div>
+    <label>你的昵称</label><input id="nk" maxlength="10" placeholder="不填就是「匿名小鹿」" value="${esc(localStorage.getItem('xmas_nick')||'')}">
+    <label>祝福的话</label><textarea id="tx" maxlength="120" placeholder="写下你想说的话…"></textarea>
+    <div class="hint"><span id="ct">0</span>/120 · 留言所有人可见</div>
+    <div class="row"><button class="btn ghost" style="color:#7a5c44;border-color:#e6d3b5;background:#f6ead6" id="cc">取消</button><button class="btn primary" id="sd">挂上去</button></div>`);
+  $('#pk').onclick=e=>{ const s=e.target.closest('span'); if(!s) return; document.querySelectorAll('#pk span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); orn=s.dataset.k; };
+  $('#tx').oninput=()=>$('#ct').textContent=$('#tx').value.length;
+  $('#cc').onclick=closeSheet;
+  $('#sd').onclick=async()=>{
+    const text=$('#tx').value.trim(), nick=$('#nk').value.trim();
+    if(!text) return toast('写点祝福吧');
+    $('#sd').disabled=true; $('#sd').textContent='挂上去中…';
+    try{
+      const d=await api(`/tree/${TID}/msg`,{method:'POST',body:JSON.stringify({nick,text,orn})});
+      localStorage.setItem('xmas_nick',nick);
+      const m={id:d.id,nick:nick||'匿名小鹿',text,orn,ts:Date.now()};
+      state.messages.push(m); seen.add(m.id);
+      closeSheet(); addOrn(m); toast('祝福已经挂到树上啦 ✨');
+    }catch(e){ toast(e.message); $('#sd').disabled=false; $('#sd').textContent='挂上去'; }
+  };
+}
+function showAll(){
+  const list=[...state.messages].reverse();
+  sheet(`<h3>全部祝福（${list.length}）</h3><div class="list">${list.length?list.map(m=>`<div class="item"><div class="e">${ornIcon(m.orn)}</div><div class="t"><b>${esc(m.nick)}</b>${esc(m.text)}<div style="font-size:11px;color:#b49a82">${fmt(m.ts)}</div></div>${state.owner?`<button class="del" data-id="${m.id}">删除</button>`:''}</div>`).join(''):'<p style="padding:20px 0;text-align:center;color:#a08670">还没有留言</p>'}</div>
+    <div class="row"><button class="btn gold" id="ok">关闭</button></div>`);
+  $('#ok').onclick=closeSheet;
+  document.querySelectorAll('.list .del').forEach(b=>b.onclick=()=>del(b.dataset.id));
+}
+async function del(id){
+  if(!confirm('确定删除这条留言吗？')) return;
+  try{ await api(`/tree/${TID}/msg/${id}`,{method:'DELETE'}); state.messages=state.messages.filter(m=>m.id!==id); closeSheet(); document.querySelector(`.orn[data-id="${id}"]`)?.remove(); $('.count b').textContent=state.messages.length; toast('已删除'); }
+  catch(e){ toast(e.message); }
+}
+function showOwner(firstTime){
+  const ownerLink=shareUrl()+'#k='+myKey();
+  sheet(`<h3>${firstTime?'🎉 你的圣诞树种好啦':'树主管理'}</h3>
+    <p style="font-size:14px;line-height:1.7">把<b>分享链接</b>发给好友，他们就能来挂祝福，大家的留言互相都能看到。</p>
+    <div class="keybox">${esc(shareUrl())}</div>
+    <div class="row"><button class="btn primary" id="cp1" style="max-width:none">复制分享链接</button></div>
+    <p style="font-size:13px;line-height:1.7;margin-top:18px;color:#7a5c44">🔑 <b>树主专属链接</b>（能删除留言），请自己收藏，不要发给别人。换手机或清了浏览器数据时用它找回树主身份：</p>
+    <div class="keybox">${esc(ownerLink)}</div>
+    <div class="row"><button class="btn ghost" style="color:#7a5c44;border-color:#e6d3b5;background:#f6ead6" id="cp2">复制树主链接</button><button class="btn gold" id="ok">好的</button></div>`);
+  $('#cp1').onclick=()=>copy(shareUrl());
+  $('#cp2').onclick=async()=>{ try{await navigator.clipboard.writeText(ownerLink);toast('树主链接已复制，请自己保存');}catch{prompt('长按复制',ownerLink);} };
+  $('#ok').onclick=closeSheet;
+}
+async function load(first){
+  try{
+    const d=await api(`/tree/${TID}`);
+    if(first){ state=d; saveMine(TID,{name:d.name}); document.title=d.name+' 的圣诞树 🎄'; renderTree(); if(qs.get('new')&&d.owner){ history.replaceState(null,'','?t='+TID); showOwner(true);} }
+    else { const fresh=d.messages.filter(m=>!seen.has(m.id)); state.messages=d.messages; fresh.forEach(m=>{seen.add(m.id);addOrn(m);}); }
+  }catch(e){
+    if(first){ app.innerHTML=`<h1>🎄</h1><p class="sub" style="margin-top:20px">${esc(e.message)}</p><div class="row" style="max-width:300px;margin:24px auto"><a class="btn primary" href="./" style="text-decoration:none;text-align:center;max-width:none">种一棵新的</a></div>`; }
+  }
+}
+
+// ---------- 雪花 ----------
+(function snow(){
+  const c=$('#snow'),x=c.getContext('2d'); let W,H,f=[];
+  const rs=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;};
+  rs(); addEventListener('resize',rs);
+  for(let i=0;i<70;i++) f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+0.8,s:Math.random()*0.6+0.3,w:Math.random()*6});
+  (function tick(){ x.clearRect(0,0,W,H); x.fillStyle='rgba(255,255,255,.85)';
+    for(const p of f){ p.y+=p.s/600; p.w+=0.01; if(p.y>1.02){p.y=-0.02;p.x=Math.random();}
+      x.beginPath(); x.arc((p.x+Math.sin(p.w)*0.01)*W,p.y*H,p.r*devicePixelRatio,0,7); x.fill(); }
+    requestAnimationFrame(tick); })();
+})();
+
+if(TID){ load(true); setInterval(()=>{ if(!document.hidden) load(false); },20000); }
+else renderHome();
+</script>
+</body>
+</html>
