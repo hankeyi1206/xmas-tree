@@ -12,6 +12,7 @@ const CORS = {
 const BAD = ['傻逼','操你','草泥马','fuck','习近平','共产党','法轮','台独','六四','约炮','赌博','博彩','加微信','加v','色情','裸聊','代孕','枪支','毒品'];
 const ORN = ['ball','star','bell','gift','candy','sock','heart','snow','deer','santa'];
 const STICKERS = ['🎅','🤶','🦌','⛄','🎄','🎁','🔔','🌟','❄️','🍪','🥛','🧸','🐻‍❄️','🐧','🍰','🥂','💌','💝','🫶','🥰','😘','🤗','😆','🥹','😭','🤡','🙏','👻','🐱','🐶'];
+const REACTS = ['❤️','🥰','🥹','😂','🤗','🙏','🎁','🫶'];
 const SESSION_DAYS = 30;
 const MAX_MSGS = 500;
 
@@ -43,7 +44,9 @@ export class TreeDB extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS trees(code TEXT PRIMARY KEY, owner TEXT, name TEXT, unlock_at INTEGER, wall_private INTEGER, created INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS msgs(id TEXT PRIMARY KEY, tree TEXT, author TEXT, anon INTEGER, vis INTEGER, nick TEXT, text TEXT, tags TEXT, sticker TEXT, orn TEXT, ts INTEGER)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY, uname TEXT, kind TEXT, text TEXT, contact TEXT, msg TEXT, ts INTEGER, done INTEGER DEFAULT 0, reply TEXT)`);
+    try { this.sql.exec(`ALTER TABLE msgs ADD COLUMN react TEXT`); } catch (e) { /* 已存在 */ }
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_tree ON msgs(tree)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_author ON msgs(author)`);
   }
@@ -78,6 +81,7 @@ export class TreeDB extends DurableObject {
     const unlocked = !t.unlock_at || Date.now() >= t.unlock_at;
     const canRead = mine || (unlocked && (owner || (m.vis === 0 && !t.wall_private)));
     const o = { id: m.id, orn: m.orn, ts: m.ts, mine, priv: m.vis === 1, locked: !canRead };
+    if (canRead && m.react) o.react = m.react;
     if (canRead) Object.assign(o, { text: m.text, tags: JSON.parse(m.tags || '[]'), sticker: m.sticker, nick: m.anon ? '匿名的朋友' : m.nick, anon: !!m.anon });
     return o;
   }
@@ -89,6 +93,12 @@ export class TreeDB extends DurableObject {
     const body = M === 'GET' || M === 'DELETE' ? {} : await req.json().catch(() => ({}));
     const ip = req.headers.get('CF-Connecting-IP') || 'x'; // 只在内存里做频率限制，不落库
     try {
+      // ---- 维护模式（带自动过期，防止忘记关闭）----
+      const mt = this.one(`SELECT v FROM meta WHERE k='maint'`);
+      let maint = mt ? JSON.parse(mt.v) : null;
+      if (maint && maint.until < Date.now()) { this.sql.exec(`DELETE FROM meta WHERE k='maint'`); maint = null; }
+      if (p[0] === 'status') return json({ ok: true, maintenance: !!maint, msg: maint?.msg || '', until: maint?.until || 0 });
+      if (maint && M !== 'GET' && p[0] !== 'admin') return json({ error: maint.msg || '网站正在维护中，请稍后再试', maintenance: true }, 503);
       // ---- 账号 ----
       if (p[0] === 'register' && M === 'POST') {
         if (this.limit('reg:' + ip, 600e3, 5)) return json({ error: '注册太频繁，请稍后再试' }, 429);
@@ -149,7 +159,7 @@ export class TreeDB extends DurableObject {
       if (p[0] === 'sent' && M === 'GET') {
         if (!u) return json({ error: '请先登录' }, 401);
         const rows = this.all(`SELECT m.*, t.name AS tname, t.code AS tcode FROM msgs m JOIN trees t ON t.code=m.tree WHERE m.author=? ORDER BY m.ts DESC LIMIT 200`, u.uid);
-        return json({ sent: rows.map(m => ({ id: m.id, tree: m.tcode, treeName: m.tname, text: m.text, tags: JSON.parse(m.tags || '[]'), sticker: m.sticker, orn: m.orn, anon: !!m.anon, priv: m.vis === 1, ts: m.ts })) });
+        return json({ sent: rows.map(m => ({ id: m.id, tree: m.tcode, treeName: m.tname, text: m.text, tags: JSON.parse(m.tags || '[]'), sticker: m.sticker, orn: m.orn, anon: !!m.anon, priv: m.vis === 1, ts: m.ts, react: m.react || '' })) });
       }
 
       // ---- 树 ----
@@ -175,9 +185,19 @@ export class TreeDB extends DurableObject {
           const id = Date.now().toString(36) + rand(5);
           const sticker = STICKERS.includes(body.sticker) ? body.sticker : '';
           const orn = ORN.includes(body.orn) ? body.orn : 'ball';
-          this.sql.exec(`INSERT INTO msgs VALUES(?,?,?,?,?,?,?,?,?,?,?)`, id, code, u.uid, body.anon ? 1 : 0, body.priv ? 1 : 0, u.nick, text, JSON.stringify(tags), sticker, orn, Date.now());
+          this.sql.exec(`INSERT INTO msgs(id,tree,author,anon,vis,nick,text,tags,sticker,orn,ts) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, id, code, u.uid, body.anon ? 1 : 0, body.priv ? 1 : 0, u.nick, text, JSON.stringify(tags), sticker, orn, Date.now());
           return json({ ok: true, msg: this.view(this.one(`SELECT * FROM msgs WHERE id=?`, id), t, u.uid) });
         }
+      }
+      if (p[0] === 'msg' && p[1] && p[2] === 'react' && M === 'POST') {
+        if (!u) return json({ error: '请先登录' }, 401);
+        if (this.limit('react:' + u.uid, 2e3, 3)) return json({ error: '点得太快啦' }, 429);
+        const m = this.one(`SELECT m.id, t.owner FROM msgs m JOIN trees t ON t.code=m.tree WHERE m.id=?`, p[1]);
+        if (!m) return json({ error: '留言不存在' }, 404);
+        if (m.owner !== u.uid) return json({ error: '只有树主可以回礼' }, 403);
+        const e = REACTS.includes(body.emoji) ? body.emoji : '';
+        this.sql.exec(`UPDATE msgs SET react=? WHERE id=?`, e, p[1]);
+        return json({ ok: true, react: e });
       }
       if (p[0] === 'msg' && p[1] && M === 'DELETE') {
         if (!u) return json({ error: '请先登录' }, 401);
@@ -199,6 +219,10 @@ export class TreeDB extends DurableObject {
       if (p[0] === 'admin') {
         const key = req.headers.get('X-Admin-Key') || '';
         if (!this.env.ADMIN_KEY || key !== this.env.ADMIN_KEY) return json({ error: 'forbidden' }, 403);
+        if (p[1] === 'maintenance' && M === 'POST') {
+          if (body.on) { const v = { msg: clean(body.msg, 60) || '网站正在维护中，几分钟后恢复，可以正常浏览', until: Date.now() + Math.min(Number(body.minutes) || 20, 180) * 60e3 }; this.sql.exec(`INSERT OR REPLACE INTO meta(k,v) VALUES('maint',?)`, JSON.stringify(v)); return json({ ok: true, ...v }); }
+          this.sql.exec(`DELETE FROM meta WHERE k='maint'`); return json({ ok: true, off: true });
+        }
         if (p[1] === 'stats') return json({ users: this.one(`SELECT COUNT(*) c FROM users`).c, trees: this.one(`SELECT COUNT(*) c FROM trees`).c, msgs: this.one(`SELECT COUNT(*) c FROM msgs`).c, msgs24h: this.one(`SELECT COUNT(*) c FROM msgs WHERE ts>?`, Date.now() - 86400e3).c, feedbackOpen: this.one(`SELECT COUNT(*) c FROM feedback WHERE done=0`).c, dbBytes: this.ctx.storage.sql.databaseSize });
         if (p[1] === 'feedback' && M === 'GET') {
           const all = url.searchParams.get('all') === '1';

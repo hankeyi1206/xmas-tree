@@ -1,216 +1,483 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="classic">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>圣诞树留言墙</title>
 <meta name="description" content="种一棵圣诞树，让朋友把祝福挂上去，平安夜 20:00 一起拆开">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d1d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<script>try{var th=localStorage.getItem('xt_theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}</script>
 <style>
-:root{--red:#d93b3b;--gold:#f5c451;--cream:#fff6e5;--ink:#2b1d14;--muted:#8a6a50}
+:root{--font:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,sans-serif;
+  --sky1:#21466f;--sky2:#0d1d33;--sky3:#050b16;--aur:rgba(80,220,170,.16);--acc:#ec4f55;--acc2:#b4232a;--gold:#f7cd5d;--goldink:#3b2608;
+  --t1:#37ad70;--t2:#0f4f31;--trunk:#7a4a28;--cream:#fff7ea;--ink:#241911;--muted:#7d6450;
+  --glass:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05));--gb:rgba(255,255,255,.24);
+  --spring:cubic-bezier(.2,1.25,.35,1);--ease:cubic-bezier(.25,.8,.25,1);--navh:64px}
+[data-theme=ice]{--sky1:#2d6a9c;--sky2:#0f2a4b;--sky3:#06121f;--aur:rgba(140,200,255,.2);--acc:#3f9cf5;--acc2:#1a5fc0;--gold:#cfeeff;--goldink:#0b3155;--t1:#8fd3e0;--t2:#2a6c86;--trunk:#5f6f80}
+[data-theme=warm]{--sky1:#5a3420;--sky2:#28160c;--sky3:#120905;--aur:rgba(255,190,90,.16);--acc:#e8a73c;--acc2:#b06a12;--gold:#ffdb8e;--goldink:#3b2608;--t1:#3d9a5f;--t2:#16492d;--trunk:#6b3f22}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
-body{font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,sans-serif;color:var(--cream);
-  background:radial-gradient(ellipse at 50% 0%,#24476b 0%,#102238 45%,#08111f 100%) fixed;overflow-x:hidden}
+body{font-family:var(--font);color:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 70% at 80% -10%,var(--aur),transparent 60%),radial-gradient(ellipse at 50% 0%,var(--sky1) 0%,var(--sky2) 48%,var(--sky3) 100%) fixed;background-color:var(--sky3);transition:background .6s}
 a{color:var(--gold)}
-#music{position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,40,30,.55);backdrop-filter:blur(6px);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#music.on{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#music.on{animation:none}}
+button{font-family:inherit}
+[hidden]{display:none!important}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:1}
-.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));max-width:560px;margin:0 auto}
-.top .logo{font-weight:800;font-size:16px;letter-spacing:1px;color:var(--cream);text-decoration:none}
-.top .nav{display:flex;gap:6px}
-.top .nav a{font-size:13px;text-decoration:none;color:var(--cream);background:rgba(255,255,255,.1);padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.15)}
-.top .nav a.on{background:var(--gold);color:#3b2608;border-color:var(--gold)}
-.wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:4px 16px 120px}
-h1{font-size:25px;text-align:center;letter-spacing:1px;font-weight:800;text-shadow:0 2px 12px rgba(245,196,81,.45);line-height:1.35}
-h1 .n{color:var(--gold)}
-.sub{text-align:center;opacity:.78;font-size:13px;margin-top:6px;line-height:1.6}
-.code{display:inline-block;font-family:ui-monospace,Menlo,monospace;letter-spacing:3px;background:rgba(245,196,81,.16);color:var(--gold);padding:2px 10px;border-radius:8px;font-weight:700}
-.cd{display:flex;justify-content:center;gap:8px;margin-top:12px}
-.cd div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:6px 10px;min-width:56px;text-align:center}
-.cd b{display:block;font-size:20px;color:var(--gold)}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 30%,#fffa,transparent),radial-gradient(1px 1px at 62% 44%,#fff6,transparent),radial-gradient(1.2px 1.2px at 88% 36%,#fff9,transparent),radial-gradient(1px 1px at 24% 52%,#fff6,transparent),radial-gradient(1.3px 1.3px at 6% 74%,#fff7,transparent),radial-gradient(1px 1px at 92% 68%,#fff6,transparent),radial-gradient(1.1px 1.1px at 52% 8%,#fff9,transparent);animation:twk 5s ease-in-out infinite alternate}
+@keyframes twk{to{opacity:.55}}
+
+/* ---------- 液态玻璃 ---------- */
+.glass,.panel,.navcap,.top .ib,.toast,.banner,.cd div,.bar .btn.ghost,.btn.ghost{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--gb);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 24px rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.28)}
+.glass,.panel{border-radius:28px;position:relative}
+.glass::before,.panel::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.16),transparent 38%)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .glass,.panel,.navcap,.top .ib,.toast,.banner,.cd div,.btn.ghost{background:rgba(24,38,60,.97)}
+  .sheet{background:#fbf6ee!important}.mask{background:rgba(3,8,16,.82)!important}}
+
+/* ---------- 顶栏 ---------- */
+.banner{position:sticky;top:0;z-index:30;margin:0 auto;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;justify-content:center;
+  border-radius:0 0 22px 22px;border-top:0;background:linear-gradient(135deg,rgba(255,170,60,.42),rgba(255,120,60,.22));font-size:14px;line-height:1.5;text-align:center;font-weight:600;animation:drop .5s var(--spring)}
+.banner b{font-size:15px}
+@keyframes drop{from{transform:translateY(-100%)}}
+.top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));
+  padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right));max-width:760px;margin:0 auto}
+body.maint .top{padding-top:12px}
+.top .logo{font-weight:800;font-size:17px;letter-spacing:.5px;color:var(--cream);text-decoration:none;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.top .logo i{font-style:normal;font-size:22px;filter:drop-shadow(0 0 8px rgba(120,255,170,.45))}
+.top .tools{display:flex;gap:8px}
+.top .ib{width:42px;height:42px;border-radius:50%;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .35s var(--spring)}
+.top .ib:active{transform:scale(.88)}
+#music.on{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- 底部悬浮玻璃胶囊导航 ---------- */
+.navcap{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:999px;width:max-content;max-width:calc(100% - 24px)}
+.navcap a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:70px;height:52px;padding:0 10px;border-radius:999px;text-decoration:none;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;transition:background .35s var(--ease),color .3s,transform .4s var(--spring)}
+.navcap a i{font-style:normal;font-size:20px;line-height:1;transition:transform .45s var(--spring)}
+.navcap a.on{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.2)}
+.navcap a.on i{transform:translateY(-1px) scale(1.12)}
+.navcap a:active{transform:scale(.92)}
+
+/* ---------- 内容 ---------- */
+.wrap{position:relative;z-index:2;max-width:580px;margin:0 auto;padding:4px 16px calc(var(--navh) + 140px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+.wrap>*{animation:rise .55s var(--spring) both}
+.wrap>*:nth-child(2){animation-delay:.04s}.wrap>*:nth-child(3){animation-delay:.08s}.wrap>*:nth-child(4){animation-delay:.12s}.wrap>*:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}}
+h1{font-size:27px;text-align:center;letter-spacing:.5px;font-weight:800;text-shadow:0 2px 18px rgba(255,215,120,.35);line-height:1.35;word-break:break-word}
+h1 .n{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;opacity:.8;font-size:13.5px;margin-top:6px;line-height:1.65}
+.code{display:inline-block;font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:3px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:var(--gold);padding:1px 10px;border-radius:10px;font-weight:800;cursor:pointer}
+.cd{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.cd div{border-radius:16px;padding:7px 8px;min-width:58px;text-align:center}
+.cd b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.2}
 .cd span{font-size:11px;opacity:.75}
-.stage{position:relative;width:min(100%,max(240px,calc((100vh - 300px)*.8)));width:min(100%,max(240px,calc((100dvh - 300px)*.8)));aspect-ratio:4/5;margin:10px auto 0}
-.stage svg.tree{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
-.orn{position:absolute;transform:translate(-50%,-50%);cursor:pointer;line-height:1;animation:sway 3.5s ease-in-out infinite;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
-.orn.ball{border-radius:50%;box-shadow:inset -4px -4px 0 rgba(0,0,0,.18),inset 3px 3px 0 rgba(255,255,255,.35),0 0 10px rgba(255,255,255,.25)}
-.orn.mine::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 6px #7CFFB2}
-.orn.new{animation:pop .7s ease-out,sway 3.5s ease-in-out .7s infinite}
+.stage{position:relative;width:min(100%,max(240px,calc((100vh - 400px)*.8)));width:min(100%,max(240px,calc((100dvh - 400px)*.8)));aspect-ratio:4/5;margin:8px auto 0}
+.stage svg.tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 34px rgba(0,0,0,.5))}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 3s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+.star{transform-box:fill-box;transform-origin:center;animation:starb 3s ease-in-out infinite}
+@keyframes starb{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.06) rotate(4deg)}}
+.light{animation:tw 1.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.22}}
+.orn{position:absolute;transform:translate(-50%,-50%);cursor:pointer;line-height:1;animation:sway 3.5s ease-in-out infinite;user-select:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));transition:scale .3s var(--spring)}
+.orn:hover{scale:1.2}
+.orn.ball{border-radius:50%;background-image:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85) 0 12%,rgba(255,255,255,.15) 30%,transparent 55%);box-shadow:inset -3px -4px 6px rgba(0,0,0,.28),0 0 12px rgba(255,255,255,.28)}
+.orn.mine::after{content:'';position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 8px #7CFFB2}
+.orn .rx{position:absolute;left:62%;top:-48%;font-size:12px;filter:none}
+.orn.new{animation:pop .8s var(--spring),sway 3.5s ease-in-out .8s infinite}
 @keyframes sway{0%,100%{rotate:-6deg}50%{rotate:6deg}}
-@keyframes pop{0%{transform:translate(-50%,-260%) scale(.3);opacity:0}70%{transform:translate(-50%,-40%) scale(1.25);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
-.light{animation:tw 1.6s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
-.star{animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffd76a)}50%{filter:drop-shadow(0 0 18px #ffe9a8)}}
-.count{text-align:center;margin-top:4px;font-size:14px;opacity:.9}
-.count b{color:var(--gold)}
-.empty{position:absolute;left:0;right:0;top:-2%;text-align:center;font-size:13px;opacity:.8}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
-  background:linear-gradient(to top,rgba(8,17,31,.97),rgba(8,17,31,0));display:flex;gap:10px;justify-content:center}
-.btn{border:0;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s;text-decoration:none;text-align:center;display:inline-block}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.6}
-.btn.primary{background:linear-gradient(135deg,#e5484d,#b4232a);color:#fff;box-shadow:0 6px 20px rgba(217,59,59,.45);flex:1;max-width:280px}
-.btn.ghost{background:rgba(255,255,255,.12);color:var(--cream);border:1px solid rgba(255,255,255,.22)}
-.btn.gold{background:linear-gradient(135deg,#f7d57a,#e0a73a);color:#3b2608}
-.btn.soft{background:#f6ead6;color:#7a5c44}
-.btn.block{display:block;width:100%;max-width:none}
-.panel{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px;margin-top:16px}
-.panel h3{font-size:16px;margin-bottom:10px}
-.field{margin-top:12px}
-.field label{display:block;font-size:13px;opacity:.85;margin-bottom:6px}
-.in{width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-family:inherit;background:#fff8ec;color:var(--ink);outline:none}
-.tabs{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:4px;margin-bottom:6px}
-.tabs button{flex:1;border:0;background:none;color:var(--cream);padding:9px;border-radius:999px;font-family:inherit;font-size:14px;cursor:pointer}
-.tabs button.on{background:var(--gold);color:#3b2608;font-weight:700}
-.note{font-size:12px;opacity:.7;line-height:1.7;margin-top:12px}
-.mask{position:fixed;inset:0;background:rgba(3,8,16,.62);backdrop-filter:blur(3px);z-index:10;display:none;align-items:flex-end;justify-content:center}
-.mask.show{display:flex}
-.sheet{width:100%;max-width:560px;background:var(--cream);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out;max-height:90vh;overflow:auto}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.sheet h3{font-size:18px;margin-bottom:8px}
-.sheet label.l{display:block;font-size:13px;color:#7a5c44;margin:14px 0 7px;font-weight:600}
-.sheet .in{border:1.5px solid #e6d3b5;background:#fffdf8;font-size:15px}
-.sheet .in:focus{border-color:var(--red)}
-.sheet textarea.in{height:100px;resize:none;line-height:1.6}
+@keyframes pop{0%{transform:translate(-50%,-260%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1)}}
+.count{text-align:center;margin-top:6px;font-size:14px;opacity:.92}
+.count b{color:var(--gold);font-size:16px}
+.stage.lk{width:min(100%,max(240px,calc((100vh - 500px)*.8)));width:min(100%,max(240px,calc((100dvh - 500px)*.8)))}
+.empty{position:absolute;left:0;right:0;top:-2%;text-align:center;font-size:13px;opacity:.85}
+
+/* ---------- 按钮 ---------- */
+.btn{position:relative;border:0;border-radius:999px;padding:14px 22px;font-size:15.5px;font-weight:700;cursor:pointer;transition:transform .4s var(--spring),box-shadow .3s,opacity .3s,filter .3s;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;line-height:1.2;color:var(--cream);overflow:hidden}
+.btn:active{transform:scale(.94)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 52%)}
+.btn.primary{background:linear-gradient(150deg,var(--acc),var(--acc2));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 24px color-mix(in srgb,var(--acc) 45%,transparent),0 8px 24px rgba(0,0,0,.2)}
+[data-theme=warm] .btn.primary{color:#2b1600}
+.btn.gold{background:linear-gradient(150deg,#ffe39a,#e0a73a);color:#3b2608;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(224,167,58,.35)}
+.btn.soft{background:rgba(120,90,60,.1);color:#5e4532;box-shadow:inset 0 0 0 1px rgba(120,90,60,.16)}
+.btn.ghost{color:var(--cream)}
+.btn.block{display:flex;width:100%}
+.btn.sm{min-height:40px;padding:9px 14px;font-size:13.5px}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .btn{flex:1}
+body.maint [data-w]{opacity:.38!important;pointer-events:none;filter:grayscale(.7)}
+
+/* ---------- 卡片/表单（深色玻璃） ---------- */
+.panel{padding:20px;margin-top:16px}
+.panel h3{font-size:17px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.field{margin-top:14px}
+.field label{display:block;font-size:13px;opacity:.85;margin-bottom:7px;font-weight:600}
+.in{width:100%;border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:14px 15px;min-height:52px;font-size:16px;font-family:inherit;background:rgba(255,255,255,.92);color:var(--ink);outline:none;transition:box-shadow .25s,border-color .25s}
+.in:focus{border-color:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 35%,transparent)}
+.tabs{position:relative;display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.tabs button{position:relative;z-index:1;flex:1;border:0;background:none;color:var(--cream);padding:10px;border-radius:999px;font-size:14.5px;cursor:pointer;font-weight:600;transition:color .3s}
+.tabs button.on{color:var(--goldink)}
+.tabs .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(150deg,#fff3cf,var(--gold));box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.25);transition:transform .5s var(--spring)}
+.tabs.r .pill{transform:translateX(100%)}
+.note{font-size:12.5px;opacity:.72;line-height:1.75;margin-top:14px}
+.err{display:none;margin-top:10px;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;background:rgba(255,80,80,.16);border:1px solid rgba(255,120,120,.4);color:#ffd2d2;animation:shake .45s}
+.err.show{display:block}
+.sheet .err{background:#fde8e8;border-color:#f3b5b5;color:#a51c22}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14.5px;gap:12px}
+.switch:last-child{border-bottom:0}
+.switch small{display:block;opacity:.65;font-size:12px;margin-top:2px}
+.tg{width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;flex:none;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:background .3s}
+.tg::after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3),0 1px 1px rgba(0,0,0,.16);transition:transform .45s var(--spring),width .2s}
+.tg:active::after{width:33px}
+.tg.on{background:#34c759}.tg.on::after{transform:translateX(20px)}.tg.on:active::after{transform:translateX(14px)}
+.foot{text-align:center;font-size:11.5px;opacity:.5;margin-top:22px;line-height:1.75}
+.fblink{display:flex;justify-content:center;margin-top:26px}
+.fblink a{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--cream);text-decoration:none;padding:12px 22px;border-radius:999px}
+
+/* 首页/我 的功能卡片 */
+.gift{padding:18px 16px;margin-top:16px;text-align:center}
+.gift .gt{font-weight:800;font-size:15px;letter-spacing:.5px}
+.gift p{font-size:12px;opacity:.7;margin-top:8px}
+.fcard{display:flex;align-items:center;gap:14px;padding:18px;margin-top:16px;cursor:pointer;text-decoration:none;color:var(--cream);transition:transform .4s var(--spring)}
+.fcard:active{transform:scale(.97)}
+.fcard .ic{flex:none;width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(150deg,rgba(255,255,255,.35),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.fcard .tx{flex:1;min-width:0}
+.fcard b{display:block;font-size:16.5px}
+.fcard small{display:block;font-size:13px;opacity:.75;margin-top:3px;line-height:1.5}
+.fcard .go{font-size:22px;opacity:.6}
+.themes{display:flex;gap:10px;margin-top:4px}
+.themes button{flex:1;border:2px solid transparent;border-radius:18px;padding:10px 4px;cursor:pointer;color:var(--cream);font-size:13px;font-weight:600;background:rgba(255,255,255,.08);transition:transform .4s var(--spring),border-color .3s}
+.themes button i{display:block;height:26px;border-radius:10px;margin-bottom:6px}
+.themes button.on{border-color:var(--gold);background:rgba(255,255,255,.16)}
+.themes button:active{transform:scale(.94)}
+.dlist .item{border-radius:22px;padding:14px 16px;margin-top:12px;font-size:14.5px;line-height:1.65;word-break:break-word;white-space:pre-wrap}
+.dlist .item .m{font-size:12px;opacity:.72;margin-top:6px;white-space:normal}
+.rxb{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.16);margin-left:4px}
+
+/* ---------- 底部操作条 ---------- */
+.bar{position:sticky;z-index:8;bottom:calc(var(--navh) + 24px + env(safe-area-inset-bottom));margin-top:14px;display:flex;gap:10px;justify-content:center;pointer-events:none}
+.bar .btn.ghost{background:linear-gradient(145deg,rgba(60,80,110,.55),rgba(20,30,50,.45))}
+.bar .btn{pointer-events:auto;max-width:260px}
+.bar .btn.primary{flex:1}
+
+/* ---------- 弹层（浅色液态玻璃） ---------- */
+.mask{position:fixed;inset:0;background:rgba(3,8,16,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:40;display:none;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s}
+.mask.show{display:flex;opacity:1}
+.sheet{position:relative;width:100%;max-width:600px;background:rgba(252,248,242,.86);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);color:var(--ink);
+  border-radius:30px 30px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right));
+  box-shadow:inset 0 1px 0 #fff,0 -10px 40px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.7);animation:up .5s var(--spring);max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.sheet::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.18);margin:0 auto 12px}
+@keyframes up{from{transform:translateY(60%);opacity:.4}}
+.sheet h3{font-size:19px;margin-bottom:8px}
+.sheet label.l{display:block;font-size:13.5px;color:#7a5c44;margin:16px 0 8px;font-weight:700}
+.sheet .in{border:1.5px solid #e6d3b5;background:#fff;font-size:16px}
+.sheet .in:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.sheet textarea.in{height:110px;resize:none;line-height:1.6}
+.sheet textarea.big{height:170px}
 .picker{display:flex;flex-wrap:wrap;gap:7px}
-.picker span{min-width:42px;height:42px;padding:0 6px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;background:#f6ead6;cursor:pointer;border:2px solid transparent}
-.picker span.on{border-color:var(--red);background:#fff}
+.picker span{min-width:44px;height:44px;padding:0 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;background:rgba(160,120,80,.1);cursor:pointer;border:2px solid transparent;transition:transform .35s var(--spring)}
+.picker span:active{transform:scale(.88)}
+.picker span.on{border-color:var(--acc);background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.1)}
 .picker .dot{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62828)}
 .emo{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
 .emo span{font-size:22px;padding:4px;cursor:pointer;border-radius:8px}
 .emo span:active{background:#f0dfc4}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{font-size:13px;padding:6px 11px;border-radius:999px;background:#f6ead6;color:#7a5c44;cursor:pointer;border:1.5px solid transparent;user-select:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13.5px;padding:7px 12px;border-radius:999px;background:rgba(160,120,80,.1);color:#7a5c44;cursor:pointer;border:1.5px solid transparent;user-select:none;transition:transform .35s var(--spring)}
+.chip:active{transform:scale(.92)}
 .chip.on{background:#fde3e3;color:#b4232a;border-color:#e5484d}
 .seg{display:flex;gap:8px}
-.seg span{flex:1;text-align:center;padding:10px 6px;border-radius:12px;background:#f6ead6;color:#7a5c44;font-size:13px;cursor:pointer;border:2px solid transparent;line-height:1.4}
-.seg span.on{border-color:var(--red);background:#fff;color:var(--ink)}
+.seg span{flex:1;text-align:center;padding:11px 6px;border-radius:16px;background:rgba(160,120,80,.1);color:#7a5c44;font-size:13.5px;cursor:pointer;border:2px solid transparent;line-height:1.4;transition:transform .35s var(--spring)}
+.seg span:active{transform:scale(.95)}
+.seg span.on{border-color:var(--acc);background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .seg span small{display:block;font-size:11px;opacity:.7}
-.row{display:flex;gap:10px;margin-top:16px}
-.row .btn{flex:1;max-width:none}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kinds span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:18px;background:rgba(160,120,80,.1);color:#6d5240;font-size:14px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:transform .35s var(--spring)}
+.kinds span i{font-style:normal;font-size:26px}
+.kinds span.on{border-color:var(--acc);background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.1)}
 .hint{font-size:12px;color:#a08670;margin-top:6px;text-align:right}
-.card{background:linear-gradient(160deg,#fffaf0,#fbe9cf);border-radius:18px;padding:22px 18px;position:relative;border:1px solid #f0d9b5}
-.card .big{font-size:52px;text-align:center;line-height:1.2}
+.card{background:linear-gradient(160deg,#fffaf2,#fbe9cf);border-radius:24px;padding:22px 18px;position:relative;border:1px solid #f0d9b5;box-shadow:inset 0 1px 0 #fff}
+.card .big{font-size:54px;text-align:center;line-height:1.2}
 .card .txt{font-size:17px;line-height:1.75;margin:12px 0;white-space:pre-wrap;word-break:break-word}
 .card .from{text-align:right;color:var(--muted);font-size:14px}
 .card .time{text-align:right;color:#b49a82;font-size:12px;margin-top:2px}
 .tag{display:inline-block;font-size:12px;color:#b4232a;background:#fde3e3;border-radius:999px;padding:2px 9px;margin:0 6px 6px 0}
 .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-left:4px;vertical-align:middle;font-weight:700}
-.badge.p{background:#ece3ff;color:#6b3fd1}.badge.a{background:#e3f1ff;color:#1f6fb4}.badge.o{background:var(--gold);color:#3b2608}
+.badge.p{background:#ece3ff;color:#6b3fd1}.badge.a{background:#e3f1ff;color:#1f6fb4}.badge.o{background:var(--gold);color:var(--goldink)}
+.react{margin-top:14px;padding:12px;border-radius:18px;background:rgba(160,120,80,.08)}
+.react .lbl{font-size:13px;color:#7a5c44;font-weight:700;margin-bottom:8px}
+.react .chips span{font-size:22px;padding:4px 9px}
 .list .item{display:flex;gap:10px;padding:12px 0;border-bottom:1px dashed #e6d3b5}
 .list .item .e{font-size:24px;width:30px;text-align:center}
 .list .item .t{flex:1;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
-.list .item .t b{color:var(--red);font-weight:700;margin-right:4px}
+.list .item .t b{color:var(--acc2);font-weight:700;margin-right:4px}
 .list .item .m{font-size:11px;color:#b49a82;margin-top:2px;white-space:normal}
 .list .del{color:#b4232a;font-size:12px;background:none;border:0;cursor:pointer;align-self:flex-start;padding:4px}
-.dlist .item{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
-.dlist .item .m{font-size:12px;opacity:.7;margin-top:4px;white-space:normal}
-.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(20,20,20,.9);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center}
-.toast.show{opacity:1}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;gap:10px}
-.switch small{display:block;opacity:.65;font-size:12px;margin-top:2px}
-.tg{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.25);position:relative;cursor:pointer;flex:none;border:0}
-.tg::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
-.tg.on{background:#41c47e}.tg.on::after{left:23px}
-.foot{text-align:center;font-size:11px;opacity:.45;margin-top:22px;line-height:1.7}
+.shot{display:block;width:100%;max-width:420px;margin:6px auto 0;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#14243a;aspect-ratio:3/4;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
+.codebox{text-align:center;margin-top:10px}
+.codebox .c{font-size:36px;letter-spacing:8px;font-weight:800;color:var(--acc2);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-20px) scale(.9);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:opacity .3s,transform .45s var(--spring);pointer-events:none;max-width:88%;text-align:center;background:rgba(30,30,36,.72)}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 
-/* 适配：窄屏 / 横屏 / 平板电脑 */
-@media (max-width:360px){h1{font-size:21px}.wrap{padding:4px 12px 110px}.top{padding:10px 12px}.top .logo{font-size:14px}.top .nav a{padding:5px 8px;font-size:12px}
- .picker span{min-width:36px;height:36px;font-size:20px}.cd div{min-width:48px;padding:5px 7px}.cd b{font-size:17px}.btn{padding:12px 14px;font-size:14px}.seg span{font-size:12px}}
-@media (max-height:520px) and (orientation:landscape){.top{position:relative}.bar{position:static;background:none;padding:10px 0}.wrap{padding-bottom:30px}.sheet{max-height:96vh}h1{font-size:20px}.sub{font-size:12px}.cd{margin-top:6px}}
-@media (min-width:760px){.top,.wrap{max-width:720px}.mask{align-items:center}.sheet{border-radius:22px;max-width:520px;max-height:86vh}.bar{background:none}.dlist,.panel{max-width:560px;margin-left:auto;margin-right:auto}h1{font-size:30px}}
-@media (min-width:760px) and (min-height:760px){.stage{width:min(560px,calc((100vh - 280px)*.8))}}
+/* ---------- 适配 ---------- */
+@media (max-width:360px){h1{font-size:22px}.wrap{padding-left:12px;padding-right:12px}.top{padding-left:12px;padding-right:12px}.top .logo{font-size:15px}.top .ib{width:38px;height:38px;font-size:17px}
+  .navcap a{min-width:58px;padding:0 6px;height:48px;font-size:10.5px}.navcap a i{font-size:18px}:root{--navh:60px}
+  .picker span{min-width:38px;height:38px;font-size:20px}.cd{gap:6px}.cd div{min-width:50px;padding:6px 5px}.cd b{font-size:18px}.btn{padding:12px 14px;font-size:14.5px;min-height:46px}
+  .seg span{font-size:12.5px}.kinds span{font-size:13px;padding:10px 2px}.kinds span i{font-size:22px}.fcard{padding:15px;gap:12px}.fcard .ic{width:46px;height:46px;font-size:24px}.panel{padding:16px}
+  .codebox .c{font-size:30px;letter-spacing:5px}.sheet{padding-left:16px;padding-right:16px}}
+@media (max-height:540px) and (orientation:landscape){.navcap a{height:42px;flex-direction:row;gap:5px;font-size:12px}.navcap a i{font-size:16px}:root{--navh:50px}
+  .stage,.stage.lk{width:min(100%,max(210px,calc((100vh - 150px)*.8)))}h1{font-size:21px}.sub{font-size:12px}.cd{margin-top:6px}.sheet{max-height:96vh}.top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+  .bar{position:static}.wrap{padding-bottom:calc(var(--navh) + 40px)}}
+@media (min-width:760px){.top{max-width:900px}.wrap{max-width:760px}.mask{align-items:center}.sheet{border-radius:30px;max-width:600px;max-height:88vh}.sheet::before{display:none}
+  .dlist,.panel,.gift,.fcard,.grid2{max-width:600px;margin-left:auto;margin-right:auto}h1{font-size:34px}.navcap a{min-width:92px;font-size:12px}}
+@media (min-width:760px) and (min-height:760px){.stage{width:min(540px,calc((100vh - 400px)*.8))}.stage.lk{width:min(540px,calc((100vh - 500px)*.8))}}
+@media (min-width:1100px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}.grid2>*{margin-top:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="stars"></div>
 <canvas id="snow"></canvas>
-<button id="music" aria-label="背景音乐" role="switch" aria-checked="false">🔇</button>
+<div class="banner" id="maint" role="status" hidden><span>🛠</span><div><b>网站正在维护中…</b><div id="maintMsg"></div></div></div>
+<div class="top"><a class="logo" href="#/"><i>🎄</i>圣诞树留言墙</a><div class="tools"><button class="ib" id="theme" aria-label="切换主题">🎨</button><button class="ib" id="music" aria-label="背景音乐" role="switch" aria-checked="false">🔇</button></div></div>
 <audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
-<div class="top"><a class="logo" href="#/">🎄 圣诞树留言墙</a><div class="nav" id="nav"></div></div>
-<div class="wrap" id="app"></div>
-<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
-<div class="toast" id="toast"></div>
-<p class="foot" style="position:relative;z-index:2;margin:0 0 110px"><a href="#" id="fbk">📮 反馈信箱</a></p>
+<main class="wrap" id="app"></main>
+<nav class="navcap" id="nav" aria-label="主导航"></nav>
+<div class="mask" id="mask"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="alert"></div>
 
 <script>
-const API='https://tree-api.mindmap.us.ci/api';
+const APIS=['https://tree-api.mindmap.us.ci/api','https://xmas-tree.hankeyi2012.workers.dev/api'];
+const SITE='https://hankeyi1206.github.io/xmas-tree/';
+const NETERR='连不上服务器，请检查网络后重试';
 const ORN={ball:'',star:'⭐',bell:'🔔',gift:'🎁',candy:'🍬',sock:'🧦',heart:'❤️',snow:'❄️',deer:'🦌',santa:'🎅'};
 const STICKERS=['🎅','🤶','🦌','⛄','🎄','🎁','🔔','🌟','❄️','🍪','🥛','🧸','🐻‍❄️','🐧','🍰','🥂','💌','💝','🫶','🥰','😘','🤗','😆','🥹','😭','🤡','🙏','👻','🐱','🐶'];
+const REACTS=['❤️','🥰','🥹','😂','🤗','🙏','🎁','🫶'];
 const EMOJI='😀😂🤣😊😍🥰😘😜🤪😎🥳🤩🥺😭😤🙄😴🤔🤭🫣😇🤗👏🙌👍💪🙏✌️🤞🫶❤️🧡💛💚💙💜🤍💖✨🔥🎉🎊🎈🌙⭐🌈☃️❄️🎄🎁🎅🦌🍬🍭🍫🍰☕🥂'.match(/\p{Extended_Pictographic}\uFE0F?|./gu);
 const TAGS=['圣诞快乐','新年快乐','想你了','谢谢你','一起跨年','暴富','平安喜乐','悄悄话','好久不见','永远的朋友'];
 const BALL=['#e5484d','#f5c451','#4aa8ff','#c86bff','#ff8fb1','#41d18a','#ff9f43'];
-const $=s=>document.querySelector(s), app=$('#app');
+const THEMES={classic:'经典红绿',ice:'冰雪蓝',warm:'暖金'};
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], app=$('#app');
 
 // ---------- 状态 ----------
 let TOKEN=localStorage.getItem('xt_token')||'';
-let ME=JSON.parse(localStorage.getItem('xt_me')||'null');
-let TREE=null, seen=new Set(), poll=null, cdTimer=null, skew=0;
+let ME=null;try{ME=JSON.parse(localStorage.getItem('xt_me')||'null');}catch{}
+let TREE=null, seen=new Set(), poll=null, skew=0, MAINT=null;
+let AI=Number(localStorage.getItem('xt_api'))||0; if(!APIS[AI])AI=0;
 function setAuth(t,me){ TOKEN=t||''; ME=me||null; t?localStorage.setItem('xt_token',t):localStorage.removeItem('xt_token'); me?localStorage.setItem('xt_me',JSON.stringify(me)):localStorage.removeItem('xt_me'); }
 
 // ---------- 工具 ----------
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2300);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600);}
+function fail(sel,e){const msg=(e&&e.message)||String(e||'出错了');toast(msg);const el=sel&&$(sel);if(el){el.textContent=msg;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}}
+function clearErr(sel){const el=$(sel);if(el)el.classList.remove('show');}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function rnd(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
-function fmt(ts){const d=new Date(ts);return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
-async function api(path,opt={}){
-  const r=await fetch(API+path,{...opt,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})}});
-  const d=await r.json().catch(()=>({error:'网络开小差了，再试一次'}));
-  if(r.status===401&&TOKEN&&!path.startsWith('/login')){ setAuth(); renderNav(); }
-  if(!r.ok) throw new Error(d.error||'出错了');
-  return d;
-}
-// 密码在本机先做 15 万次 PBKDF2，服务器永远拿不到明文
-async function pwHash(uname,pw){
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('xmas-tree:'+uname.toLowerCase()),iterations:150000},k,256);
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
-function sheet(h){$('#sheet').innerHTML=h;$('#mask').classList.add('show');$('#sheet').scrollTop=0;}
-function closeSheet(){$('#mask').classList.remove('show');}
-$('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeSheet();});
-async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'已复制');}catch{prompt('长按复制',t);}}
-const shareUrl=c=>location.origin+location.pathname+'#/t/'+c;
-const ornIcon=(o,px=20)=>o==='ball'?`<span style="display:inline-block;width:${px}px;height:${px}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62828);vertical-align:middle"></span>`:(ORN[o]||'⭐');
+const p2=n=>String(n).padStart(2,'0');
+function fmt(ts){const d=new Date(ts);return `${d.getMonth()+1}月${d.getDate()}日 ${p2(d.getHours())}:${p2(d.getMinutes())}`;}
 const now=()=>Date.now()+skew;
+const xmasUnlock=()=>{const y=new Date(now()).getUTCFullYear();let t=Date.UTC(y,11,24,12);if(now()>t+8*86400e3)t=Date.UTC(y+1,11,24,12);return t;};
+function utf8(s){if(window.TextEncoder)return new TextEncoder().encode(s);const b=unescape(encodeURIComponent(s)),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+
+// ---------- 网络：12 秒超时 + 主备接口自动切换 ----------
+async function once(base,path,opt){
+  const ac=window.AbortController?new AbortController():null, t=ac&&setTimeout(()=>ac.abort(),12000);
+  try{
+    const r=await fetch(base+path,{method:opt.method||'GET',body:opt.body,signal:ac?.signal,headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})}});
+    let d;try{d=await r.json();}catch{throw new Error('bad response');} // 不是 JSON：多半被拦截/劫持，当作网络失败换线
+    return {r,d};
+  }finally{if(t)clearTimeout(t);}
+}
+async function api(path,opt={}){
+  for(let k=0;k<APIS.length;k++){
+    const i=(AI+k)%APIS.length; let res;
+    try{res=await once(APIS[i],path,opt);}catch(e){continue;}
+    if(i!==AI){AI=i;localStorage.setItem('xt_api',String(i));}
+    const {r,d}=res;
+    if(r.status===503&&d.maintenance){setMaint({msg:d.error});}
+    if(r.status===401&&TOKEN&&!path.startsWith('/login')){setAuth();renderNav();}
+    if(!r.ok){const er=new Error(d.error||'出错了（'+r.status+'）');er.status=r.status;throw er;}
+    return d;
+  }
+  const er=new Error(NETERR);er.net=true;throw er;
+}
+
+// ---------- 维护提示 ----------
+function setMaint(d){
+  MAINT=d||null; document.body.classList.toggle('maint',!!MAINT); $('#maint').hidden=!MAINT;
+  if(MAINT){const u=MAINT.until?`（预计 ${p2(new Date(MAINT.until).getHours())}:${p2(new Date(MAINT.until).getMinutes())} 恢复）`:'';$('#maintMsg').textContent=(MAINT.msg||'可以正常浏览，暂时不能提交和修改')+u;}
+}
+async function checkStatus(){try{const d=await api('/status');setMaint(d.maintenance?d:null);}catch{}}
+setInterval(()=>{if(!document.hidden)checkStatus();},60000);
+
+// ---------- 密码：本机 PBKDF2-SHA256 15 万次（subtle 不可用时用纯 JS，结果一致）----------
+async function pwHash(uname,pw){
+  const salt=utf8('xmas-tree:'+uname.toLowerCase()), pb=utf8(pw);
+  try{
+    if(!window.crypto||!crypto.subtle)throw 0;
+    const k=await crypto.subtle.importKey('raw',pb,'PBKDF2',false,['deriveBits']);
+    const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},k,256);
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }catch{ await new Promise(r=>setTimeout(r,30)); return pbkdf2Sha256JS(pb,salt,150000); }
+}
+// ---------- 纯 JS PBKDF2-HMAC-SHA256（crypto.subtle 不可用时的回退，结果与 subtle 逐字节一致）----------
+const SHA_K=new Int32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+const SHA_IV=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+function shaBlock(H,W){ // H: Int32Array(8) 就地更新；W: Int32Array(64)，前 16 个为本块数据
+  for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+W[i-7]+(((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10))+W[i-16]|0;}
+  let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(let i=0;i<64;i++){const t1=h+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&g))+SHA_K[i]+W[i]|0;
+    const t2=(((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&b)^(a&c)^(b&c))|0;h=g;g=f;f=e;e=d+t1|0;d=c;c=b;b=a;a=t1+t2|0;}
+  H[0]=H[0]+a|0;H[1]=H[1]+b|0;H[2]=H[2]+c|0;H[3]=H[3]+d|0;H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+h|0;
+}
+function shaUpdate(H,bytes,prevLen){ // 处理完整消息（含填充），prevLen=之前已压缩的字节数（64 的倍数）
+  const len=bytes.length,total=prevLen+len,n=Math.ceil((len+9)/64)*64,buf=new Uint8Array(n);buf.set(bytes);buf[len]=0x80;
+  const bits=total*8;buf[n-4]=bits>>>24;buf[n-3]=bits>>>16&255;buf[n-2]=bits>>>8&255;buf[n-1]=bits&255;buf[n-5]=Math.floor(bits/4294967296)&255;
+  const W=new Int32Array(64);
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=buf[o+i*4]<<24|buf[o+i*4+1]<<16|buf[o+i*4+2]<<8|buf[o+i*4+3];shaBlock(H,W);}
+  return H;
+}
+function sha256Bytes(bytes){const H=shaUpdate(new Int32Array(SHA_IV),bytes,0),o=new Uint8Array(32);for(let i=0;i<8;i++){o[i*4]=H[i]>>>24;o[i*4+1]=H[i]>>>16&255;o[i*4+2]=H[i]>>>8&255;o[i*4+3]=H[i]&255;}return o;}
+function pbkdf2Sha256JS(pwBytes,saltBytes,iter){
+  let key=pwBytes.length>64?sha256Bytes(pwBytes):pwBytes;
+  const W=new Int32Array(64),ipad=new Int32Array(SHA_IV),opad=new Int32Array(SHA_IV),kb=new Uint8Array(64);kb.set(key);
+  for(let i=0;i<16;i++)W[i]=(kb[i*4]^0x36)<<24|(kb[i*4+1]^0x36)<<16|(kb[i*4+2]^0x36)<<8|(kb[i*4+3]^0x36);shaBlock(ipad,W);
+  for(let i=0;i<16;i++)W[i]=(kb[i*4]^0x5c)<<24|(kb[i*4+1]^0x5c)<<16|(kb[i*4+2]^0x5c)<<8|(kb[i*4+3]^0x5c);shaBlock(opad,W);
+  // U1 = HMAC(salt || INT(1))
+  const s=new Uint8Array(saltBytes.length+4);s.set(saltBytes);s[s.length-1]=1;
+  const inner=shaUpdate(new Int32Array(ipad),s,64);
+  const U=new Int32Array(8);
+  const outerOnce=(st)=>{const H=new Int32Array(opad);for(let i=0;i<8;i++)W[i]=st[i];W[8]=0x80000000;for(let i=9;i<15;i++)W[i]=0;W[15]=768;shaBlock(H,W);return H;};
+  let u=outerOnce(inner);const T=new Int32Array(u);
+  const Hi=new Int32Array(8);
+  for(let it=1;it<iter;it++){
+    Hi.set(ipad);for(let i=0;i<8;i++)W[i]=u[i];W[8]=0x80000000;for(let i=9;i<15;i++)W[i]=0;W[15]=768;shaBlock(Hi,W);
+    u=outerOnce(Hi);for(let i=0;i<8;i++)T[i]^=u[i];
+  }
+  let hex='';for(let i=0;i<8;i++)hex+=(T[i]>>>0).toString(16).padStart(8,'0');return hex;
+}
+
+// ---------- 迷你二维码生成器（字节模式，纠错 M，版本 1-10）----------
+function qrMatrix(text){
+  const data=[...new TextEncoder().encode(text)];
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36;}return r;};
+  let ver=1;for(;ver<=10;ver++){const cap=Math.floor(raw(ver)/8)-ECC[ver]*NB[ver];if(4+(ver<10?8:16)+data.length*8<=cap*8)break;}
+  if(ver>10)return null;
+  const size=ver*4+17,cap=Math.floor(raw(ver)/8)-ECC[ver]*NB[ver];
+  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push(v>>>i&1);};
+  put(4,4);put(data.length,ver<10?8:16);data.forEach(b=>put(b,8));put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;};
+  const deg=ECC[ver],div=new Array(deg).fill(0);div[deg-1]=1;let root=1;
+  for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],root);if(j+1<deg)div[j]^=div[j+1];}root=mul(root,2);}
+  const rem=d=>{const r=new Array(deg).fill(0);for(const b of d){const f=b^r.shift();r.push(0);for(let i=0;i<deg;i++)r[i]^=mul(div[i],f);}return r;};
+  const nb=NB[ver],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=cw.slice(k,k+sl-deg+(i<ns?0:1));k+=d.length;const e=rem(d);if(i<ns)d.push(0);blocks.push(d.concat(e));}
+  const all=[];for(let i=0;i<blocks[0].length;i++)for(let j=0;j<nb;j++)if(i!==sl-deg||j>=ns)all.push(blocks[j][i]);
+  const M=[...Array(size)].map(()=>new Array(size).fill(false)),F=[...Array(size)].map(()=>new Array(size).fill(false));
+  const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true;};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,d=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4);}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  const al=[];if(ver>1){const n=Math.floor(ver/7)+2,st=Math.ceil((ver*4+4)/(n*2-2))*2;al.push(6);for(let p=ver*4+10;al.length<n;p-=st)al.splice(1,0,p);}
+  for(let i=0;i<al.length;i++)for(let j=0;j<al.length;j++){if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(al[i]+dx,al[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>(b>>>i&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true);};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=ver<<12|r;for(let i=0;i<18;i++){const v=(b>>>i&1)===1,a=size-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v);}}
+  let i=0;for(let right=size-1;right>=1;right-=2){if(right===6)right=5;for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vert:vert;
+    if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)===1;i++;}}}
+  const mk=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&mk[m](x,y))M[y][x]=!M[y][x];};
+  const penalty=()=>{let p=0,dark=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++){if(M[y][x])dark++;if(x<size-1&&y<size-1){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3;}}
+    for(let k=0;k<2;k++)for(let a=0;a<size;a++){let run=1;for(let b=1;b<size;b++){const c=k?M[b][a]:M[a][b],pc=k?M[b-1][a]:M[a][b-1];if(c===pc){run++;if(run===5)p+=3;else if(run>5)p++;}else run=1;}}
+    return p+Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10;};
+  let best=0,bp=1e9;for(let m=0;m<8;m++){apply(m);fmt(m);const p=penalty();if(p<bp){bp=p;best=m;}apply(m);}
+  apply(best);fmt(best);return M;
+}
+
+
+// ---------- 弹层 ----------
+function sheet(h){$('#sheet').innerHTML=h;$('#mask').classList.add('show');$('#sheet').scrollTop=0;document.body.style.overflow='hidden';}
+function closeSheet(){$('#mask').classList.remove('show');document.body.style.overflow='';}
+$('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeSheet();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'已复制');}catch{prompt('长按复制',t);}}
+const shareUrl=c=>SITE+'?t='+c;
+const ornIcon=(o,px=20)=>o==='ball'?`<span style="display:inline-block;width:${px}px;height:${px}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#c62828);vertical-align:middle"></span>`:(ORN[o]||'⭐');
+const footHTML=()=>`<div class="fblink"><a href="#" class="glass" data-fb>📮 反馈信箱 · 有话想说</a></div>`;
+const fbCard=()=>`<a href="#" class="glass fcard" data-fb><span class="ic">📮</span><span class="tx"><b>反馈信箱</b><small>有建议、遇到 Bug、看到不合适的内容，都告诉我们</small></span><span class="go">›</span></a>`;
+function cdHTML(ts,reload){return `<div class="cd" data-cd="${ts}" ${reload?'data-reload="1"':''}></div>`;}
+function giftCard(){const t=xmasUnlock(),open=now()>=t;
+  return `<div class="glass gift"><div class="gt">${open?'🎄 平安夜到啦，快去拆祝福吧':'🎁 平安夜拆礼物倒计时'}</div>${open?'':cdHTML(t)}<p>每年 12 月 24 日 20:00（北京时间）所有祝福一起拆开</p></div>`;}
+function renderCd(){
+  $$('[data-cd]').forEach(e=>{const s=Math.max(0,Math.floor((+e.dataset.cd-now())/1000));
+    if(s<=0&&e.dataset.reload){e.removeAttribute('data-cd');route();return;}
+    const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];
+    const h=v.map((x,i)=>`<div><b>${i?p2(x):x}</b><span>${'天时分秒'[i]}</span></div>`).join('');if(e._h!==h){e.innerHTML=h;e._h=h;}});
+}
+setInterval(renderCd,1000);
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fb]');if(f){e.preventDefault();showFeedback();}});
+
+// ---------- 主题 ----------
+function setTheme(t){if(!THEMES[t])t='classic';document.documentElement.dataset.theme=t;localStorage.setItem('xt_theme',t);
+  const m=document.querySelector('meta[name=theme-color]');m&&m.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--sky2').trim());
+  $$('.themes button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+$('#theme').onclick=()=>{const k=Object.keys(THEMES),c=document.documentElement.dataset.theme||'classic',n=k[(k.indexOf(c)+1)%k.length];setTheme(n);toast('主题：'+THEMES[n]);};
+const themePicker=()=>`<div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button data-t="${k}" class="${(document.documentElement.dataset.theme||'classic')===k?'on':''}"><i style="background:${{classic:'linear-gradient(120deg,#0d1d33,#37ad70 55%,#ec4f55)',ice:'linear-gradient(120deg,#0f2a4b,#8fd3e0 55%,#3f9cf5)',warm:'linear-gradient(120deg,#28160c,#3d9a5f 50%,#ffdb8e)'}[k]}"></i>${v}</button>`).join('')}</div>`;
 
 // ---------- 导航 ----------
 function renderNav(){
   const r=location.hash||'#/';
-  const items=ME?[['#/','我的树'],['#/send','送祝福'],['#/sent','我送出的'],['#/me','我']]:[['#/send','送祝福'],['#/login','登录']];
-  $('#nav').innerHTML=items.map(([h,t])=>`<a href="${h}" class="${(r===h||(h==='#/'&&r===''))?'on':''}">${t}</a>`).join('');
+  const items=ME?[['#/','🎄','我的树'],['#/send','🎁','送祝福'],['#/sent','💌','送出的'],['#/me','👤','我']]:[['#/','🏠','首页'],['#/send','🎁','送祝福'],['#/login','🔑','登录']];
+  const cur=(ME&&r==='#/t/'+ME.tree)?'#/':(r==='#/reg'?'#/login':r.split('?')[0]);
+  $('#nav').innerHTML=items.map(([h,i,t])=>`<a href="${h}" class="${(cur===h||(h==='#/'&&cur===''))?'on':''}" ${cur===h?'aria-current="page"':''}><i>${i}</i>${t}</a>`).join('');
 }
 
 // ---------- 树 SVG ----------
+const TIERS=['M200 270 L345 430 Q200 445 55 430 Z','M200 190 L320 340 Q200 356 80 340 Z','M200 120 L292 255 Q200 270 108 255 Z','M200 62 L262 175 Q200 188 138 175 Z'];
+const SNOWCAP=['M62 428 Q200 448 338 428','M86 338 Q200 358 314 338','M113 253 Q200 272 287 253','M142 174 Q200 190 258 174'];
+const STARP='M200 26 l9.4 19 21 3 -15.2 14.8 3.6 20.9L200 73.8l-18.8 9.9 3.6-20.9L169.6 48l21-3z';
+const LIGHTC=['#ffe066','#ff6b6b','#74c0fc','#b197fc','#8ce99a','#ffa94d'];
+function lightsPos(){const r=rnd(7),a=[];for(let i=0;i<40;i++){const y=90+r()*330,half=(y-60)*.42,x=200+(r()*2-1)*half*.9;a.push([x,y,LIGHTC[i%LIGHTC.length],r()*1.8]);}return a;}
 function treeSVG(){
-  let L='';const r=rnd(7);
-  for(let i=0;i<34;i++){const y=90+r()*330,half=(y-60)*.42,x=200+(r()*2-1)*half*.92;
-    L+=`<circle class="light" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${['#ffe066','#ff6b6b','#74c0fc','#b197fc','#8ce99a'][i%5]}" style="animation-delay:${(r()*1.6).toFixed(2)}s"/>`;}
-  return `<svg class="tree" viewBox="0 0 400 500"><defs>
-  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e63"/><stop offset="1" stop-color="#15603d"/></linearGradient>
-  <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27885a"/><stop offset="1" stop-color="#0f4f31"/></linearGradient>
-  <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#6b3f22"/><stop offset="1" stop-color="#8a5532"/></linearGradient></defs>
-  <ellipse cx="200" cy="478" rx="150" ry="14" fill="rgba(255,255,255,.18)"/>
-  <rect x="180" y="418" width="40" height="52" rx="4" fill="url(#tr)"/>
-  <path d="M200 270 L345 430 Q200 445 55 430 Z" fill="url(#g2)"/><path d="M200 190 L320 340 Q200 356 80 340 Z" fill="url(#g1)"/>
-  <path d="M200 120 L292 255 Q200 270 108 255 Z" fill="url(#g2)"/><path d="M200 62 L262 175 Q200 188 138 175 Z" fill="url(#g1)"/>
-  <path d="M90 338 Q200 362 312 332" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
-  <path d="M118 252 Q200 276 285 248" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
-  <path d="M70 428 Q200 452 332 424" stroke="#f5c451" stroke-width="3" fill="none" stroke-dasharray="2 7" stroke-linecap="round"/>
-  ${L}<g class="star"><path d="M200 26 l9.4 19 21 3 -15.2 14.8 3.6 20.9L200 73.8l-18.8 9.9 3.6-20.9L169.6 48l21-3z" fill="#ffd34d" stroke="#fff3b0" stroke-width="2"/></g>
-  <g transform="translate(70 440)"><rect width="38" height="30" rx="3" fill="#e5484d"/><rect x="16" width="6" height="30" fill="#f5c451"/></g>
-  <g transform="translate(292 444)"><rect width="34" height="26" rx="3" fill="#4aa8ff"/><rect x="14" width="6" height="26" fill="#fff"/></g>
-  <g transform="translate(250 452)"><rect width="28" height="20" rx="3" fill="#c86bff"/><rect x="11" width="5" height="20" fill="#f5c451"/></g></svg>`;
+  const L=lightsPos().map(([x,y,c,d])=>`<g class="light" style="animation-delay:${d.toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${c}" opacity=".28" filter="url(#bl)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" fill="${c}"/><circle cx="${(x-1).toFixed(1)}" cy="${(y-1).toFixed(1)}" r="1.1" fill="#fff" opacity=".85"/></g>`).join('');
+  return `<svg class="tree" viewBox="0 0 400 500" aria-hidden="true"><defs>
+  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--t1)"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+  <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--t1)" stop-opacity=".85"/><stop offset="1" style="stop-color:var(--t2)"/></linearGradient>
+  <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#5a3219"/><stop offset="1" style="stop-color:var(--trunk)"/></linearGradient>
+  <radialGradient id="hl"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd34d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gr"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="bl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <ellipse cx="200" cy="476" rx="190" ry="26" fill="url(#gr)"/>
+  <rect x="181" y="418" width="38" height="52" rx="5" fill="url(#tr)"/>
+  ${TIERS.map((d,i)=>`<path d="${d}" fill="url(#${i%2?'g1':'g2'})"/>`).join('')}
+  ${SNOWCAP.map(d=>`<path d="${d}" stroke="#fff" stroke-opacity=".88" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}
+  <path d="M90 318 Q200 344 300 312" stroke="var(--gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 8" stroke-linecap="round" opacity=".9"/>
+  <path d="M120 236 Q200 260 280 230" stroke="var(--gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 8" stroke-linecap="round" opacity=".9"/>
+  <path d="M74 410 Q200 436 326 404" stroke="var(--gold)" stroke-width="2.6" fill="none" stroke-dasharray="1 8" stroke-linecap="round" opacity=".9"/>
+  ${L}<circle class="halo" cx="200" cy="52" r="54" fill="url(#hl)"/>
+  <g class="star"><path d="${STARP}" fill="#ffd34d" stroke="#fff3b0" stroke-width="2.4" stroke-linejoin="round"/><path d="M200 36 l5 11 -5 -2 -5 2z" fill="#fff" opacity=".7"/></g>
+  <g transform="translate(66 438)"><rect width="40" height="32" rx="5" fill="#e5484d"/><rect x="17" width="6" height="32" fill="#f5c451"/><path d="M20 0 q-10 -10 -14 -2 q6 4 14 2 q8 2 14 -2 q-4 -8 -14 2" fill="#f5c451"/></g>
+  <g transform="translate(292 444)"><rect width="36" height="26" rx="5" fill="#4aa8ff"/><rect x="15" width="6" height="26" fill="#fff"/></g>
+  <g transform="translate(250 452)"><rect width="30" height="20" rx="4" fill="#c86bff"/><rect x="12" width="5" height="20" fill="#f5c451"/></g></svg>`;
 }
+function ornPos(id){const r=rnd(hash(id)),y=95+r()*325,half=(y-58)*.40,x=200+(r()*2-1)*half*.88;return [x,y];}
 function ornHTML(m,isNew){
-  const r=rnd(hash(m.id)),y=95+r()*325,half=(y-58)*.40,x=200+(r()*2-1)*half*.88;
+  const [x,y]=ornPos(m.id);
   const n=TREE.messages.length,size=n>150?17:n>70?20:24,dl=isNew?'':`animation-delay:-${(hash(m.id)%30)/10}s;`;
-  const pos=`left:${x/4}%;top:${y/5}%;`,cls=`orn ${m.orn==='ball'?'ball':''} ${isNew?'new':''} ${m.mine?'mine':''}`;
-  if(m.orn==='ball') return `<div class="${cls}" data-id="${m.id}" style="${pos}${dl}width:${size-4}px;height:${size-4}px;background:${BALL[hash(m.id)%BALL.length]}"></div>`;
-  return `<div class="${cls}" data-id="${m.id}" style="${pos}${dl}font-size:${size}px">${ORN[m.orn]||'⭐'}</div>`;
+  const pos=`left:${x/4}%;top:${y/5}%;`,cls=`orn ${m.orn==='ball'?'ball':''} ${isNew?'new':''} ${m.mine?'mine':''}`,rx=m.react?`<span class="rx">${m.react}</span>`:'';
+  if(m.orn==='ball') return `<div class="${cls}" data-id="${m.id}" role="button" tabindex="0" aria-label="打开祝福" style="${pos}${dl}width:${size-3}px;height:${size-3}px;background-color:${BALL[hash(m.id)%BALL.length]}">${rx}</div>`;
+  return `<div class="${cls}" data-id="${m.id}" role="button" tabindex="0" aria-label="打开祝福" style="${pos}${dl}font-size:${size}px">${ORN[m.orn]||'⭐'}${rx}</div>`;
 }
 
 // ---------- 页面：登录 / 注册 ----------
@@ -218,80 +485,86 @@ function viewLogin(mode='login',next){
   app.innerHTML=`<h1 style="margin-top:6px">${mode==='login'?'欢迎回来 🎄':'领一棵圣诞树 🎄'}</h1>
   <p class="sub">登录后才能挂祝福，你的树和留言都保存在云端</p>
   <div class="panel">
-    <div class="tabs"><button data-m="login" class="${mode==='login'?'on':''}">登录</button><button data-m="reg" class="${mode==='reg'?'on':''}">注册</button></div>
-    <div class="field"><label>账号</label><input class="in" id="un" maxlength="16" autocomplete="username" placeholder="3-16 位字母 / 数字 / 下划线"></div>
-    ${mode==='reg'?'<div class="field"><label>昵称（朋友看到的名字）</label><input class="in" id="nk" maxlength="10" placeholder="例如：小鹿"></div>':''}
-    <div class="field"><label>密码</label><input class="in" id="pw" type="password" maxlength="64" autocomplete="${mode==='reg'?'new-password':'current-password'}" placeholder="至少 6 位"></div>
-    ${mode==='reg'?'<div class="field"><label>再输一次密码</label><input class="in" id="pw2" type="password" maxlength="64" autocomplete="new-password"></div>':''}
-    <button class="btn primary block" id="go" style="margin-top:18px">${mode==='login'?'登录':'注册并领取我的树'}</button>
+    <div class="tabs ${mode==='reg'?'r':''}"><span class="pill"></span><button data-m="login" class="${mode==='login'?'on':''}">登录</button><button data-m="reg" class="${mode==='reg'?'on':''}">注册</button></div>
+    <div class="field"><label for="un">账号</label><input class="in" id="un" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="3-16 位字母 / 数字 / 下划线"></div>
+    ${mode==='reg'?'<div class="field"><label for="nk">昵称（朋友看到的名字）</label><input class="in" id="nk" maxlength="10" placeholder="例如：小鹿"></div>':''}
+    <div class="field"><label for="pw">密码</label><input class="in" id="pw" type="password" maxlength="64" autocomplete="${mode==='reg'?'new-password':'current-password'}" placeholder="至少 6 位"></div>
+    ${mode==='reg'?'<div class="field"><label for="pw2">再输一次密码</label><input class="in" id="pw2" type="password" maxlength="64" autocomplete="new-password"></div>':''}
+    <button class="btn primary block" id="go" data-w style="margin-top:20px">${mode==='login'?'登录':'注册并领取我的树'}</button>
+    <p class="err" id="er" role="alert"></p>
     <p class="note">🔒 不需要手机号和微信。密码在你的手机上先加密 15 万次再上传，服务器不保存明文；不记录 IP；随时可以在「我」里注销账号，所有数据一并删除。忘记密码无法找回，请记牢。</p>
-  </div>`;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const un=$('#un').value,pw=$('#pw').value;viewLogin(b.dataset.m,next);$('#un').value=un;$('#pw').value=pw;});
+  </div>${footHTML()}`;
+  $$('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.m===mode)return;const un=$('#un').value,pw=$('#pw').value;viewLogin(b.dataset.m,next);$('#un').value=un;$('#pw').value=pw;});
+  const label=mode==='login'?'登录':'注册并领取我的树';
+  $$('.panel .in').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click();}));
   $('#go').onclick=async()=>{
+    clearErr('#er');
     const un=$('#un').value.trim().toLowerCase(),pw=$('#pw').value;
-    if(!/^[a-z0-9_]{3,16}$/.test(un)) return toast('账号需 3-16 位字母、数字或下划线');
-    if(pw.length<6) return toast('密码至少 6 位');
-    if(mode==='reg'){ if(pw!==$('#pw2').value) return toast('两次密码不一样'); if(!$('#nk').value.trim()) return toast('起一个昵称吧'); }
+    if(!/^[a-z0-9_]{3,16}$/.test(un)) return fail('#er','账号需 3-16 位字母、数字或下划线');
+    if(pw.length<6) return fail('#er','密码至少 6 位');
+    if(mode==='reg'){ if(pw!==$('#pw2').value) return fail('#er','两次密码不一样'); if(!$('#nk').value.trim()) return fail('#er','起一个昵称吧'); }
     const b=$('#go');b.disabled=true;b.textContent='加密中…';
     try{
-      const h=await pwHash(un,pw);
-      const d=await api(mode==='login'?'/login':'/register',{method:'POST',body:JSON.stringify({uname:un,pw:h,nick:mode==='reg'?$('#nk').value.trim():undefined})});
+      const h=await pwHash(un,pw); b.textContent='连接服务器…';
+      let d;
+      try{ d=await api(mode==='login'?'/login':'/register',{method:'POST',body:JSON.stringify({uname:un,pw:h,nick:mode==='reg'?$('#nk').value.trim():undefined})}); }
+      catch(e){ // 注册超时后重试可能已成功：同账号同密码直接登录
+        if(mode==='reg'&&e.status===409){ try{d=await api('/login',{method:'POST',body:JSON.stringify({uname:un,pw:h})});}catch{throw e;} } else throw e; }
       setAuth(d.token,d.me); toast(mode==='login'?'登录成功':'你的圣诞树种好啦 🎉');
       location.hash=next||'#/';
-      if(mode==='reg'&&!next) setTimeout(()=>showShare(d.me.tree,true),400);
-    }catch(e){toast(e.message);b.disabled=false;b.textContent=mode==='login'?'登录':'注册并领取我的树';}
+      if(mode==='reg'&&!next) setTimeout(()=>showShare(d.me.tree,true),500);
+    }catch(e){fail('#er',e);b.disabled=false;b.textContent=label;}
   };
 }
 
 // ---------- 页面：送祝福（输入树号）----------
 function viewSend(){
   app.innerHTML=`<h1 style="margin-top:6px">送祝福 🎁</h1><p class="sub">输入朋友的 6 位树号，去 TA 的圣诞树上挂一个祝福</p>
-  <div class="panel"><input class="in" id="cd" maxlength="6" placeholder="例如 78FXGA" style="text-align:center;letter-spacing:6px;font-size:22px;text-transform:uppercase">
-  <button class="btn primary block" id="go" style="margin-top:14px">去 TA 的树</button></div>
-  ${ME?`<p class="sub" style="margin-top:16px">我的树号 <span class="code">${ME.tree}</span></p>`:''}`;
-  $('#go').onclick=()=>{const c=$('#cd').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return toast('树号是 6 位');location.hash='#/t/'+c;};
+  <div class="panel"><input class="in" id="cd" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="例如 78FXGA" style="text-align:center;letter-spacing:6px;font-size:24px;font-weight:700;text-transform:uppercase;min-height:60px">
+  <button class="btn primary block" id="go" style="margin-top:14px">去 TA 的树 →</button><p class="err" id="er"></p></div>
+  ${ME?`<p class="sub" style="margin-top:16px">我的树号 <span class="code" id="mc" title="点击复制">${ME.tree}</span></p>`:''}
+  ${giftCard()}${fbCard()}`;
+  const go=()=>{const c=$('#cd').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return fail('#er','树号是 6 位字母或数字');location.hash='#/t/'+c;};
+  $('#go').onclick=go;$('#cd').onkeydown=e=>{if(e.key==='Enter')go();};
+  if($('#mc'))$('#mc').onclick=()=>copy(ME.tree,'树号已复制');
+  renderCd();
 }
 
 // ---------- 页面：树 ----------
 async function viewTree(code){
-  app.innerHTML=`<p class="sub" style="margin-top:40px">圣诞树加载中…</p>`;
-  try{ TREE=await api('/tree/'+code); }catch(e){ app.innerHTML=`<h1 style="margin-top:30px">🎄</h1><p class="sub">${esc(e.message)}</p><div style="max-width:300px;margin:20px auto"><a class="btn primary block" href="#/send">换个树号</a></div>`; return; }
+  app.innerHTML=`<p class="sub" style="margin-top:60px">圣诞树加载中…</p>`;
+  try{ TREE=await api('/tree/'+code); }catch(e){ app.innerHTML=`<h1 style="margin-top:30px">🎄</h1><p class="sub">${esc(e.message)}</p><div style="max-width:300px;margin:20px auto;display:flex;flex-direction:column;gap:10px"><button class="btn primary block" onclick="route()">重新加载</button><a class="btn ghost block" href="#/send">换个树号</a></div>`; return; }
   skew=TREE.now-Date.now(); seen=new Set(TREE.messages.map(m=>m.id));
   const unlocked=!TREE.unlockAt||now()>=TREE.unlockAt, n=TREE.messages.length;
   app.innerHTML=`<h1><span class="n">${esc(TREE.name)}</span>${TREE.isOwner?'<span class="badge o">我的</span>':''}</h1>
-    <p class="sub">树号 <span class="code">${TREE.code}</span> · ${TREE.isOwner?'点一点装饰，看看朋友们的祝福':'挂一个祝福给 '+esc(TREE.ownerNick)}</p>
-    ${unlocked?'':`<p class="sub" style="margin-top:8px">🎁 所有祝福将在 <b style="color:var(--gold)">平安夜 20:00</b> 一起拆开</p><div class="cd" id="cd"></div>`}
-    <div class="stage" id="stage">${treeSVG()}${TREE.messages.map(m=>ornHTML(m,false)).join('')}${n?'':'<div class="empty">树上还空空的，来挂第一个祝福吧 ✨</div>'}</div>
+    <p class="sub">树号 <span class="code" id="tc" title="点击复制">${TREE.code}</span> · ${TREE.isOwner?'点一点装饰，看看朋友们的祝福':'挂一个祝福给 '+esc(TREE.ownerNick)}</p>
+    ${unlocked?'':`<p class="sub" style="margin-top:8px">🎁 所有祝福将在 <b style="color:var(--gold)">平安夜 20:00</b> 一起拆开</p>${cdHTML(TREE.unlockAt,true)}`}
+    <div class="stage ${unlocked?'':'lk'}" id="stage">${treeSVG()}${TREE.messages.map(m=>ornHTML(m,false)).join('')}${n?'':'<div class="empty">树上还空空的，来挂第一个祝福吧 ✨</div>'}</div>
     <p class="count">已挂 <b id="cnt">${n}</b> 个祝福${unlocked&&n?` · <a href="#" id="all">看全部</a>`:''}</p>
     ${TREE.wallPrivate&&!TREE.isOwner?'<p class="sub">🔒 树主设置了留言墙私密，祝福只有 TA 能看到</p>':''}
-    <p class="foot">绿点 = 你挂的祝福 · 请友善发言，违规内容树主可删除</p>`;
+    <div class="bar" id="bar">${TREE.isOwner?`<button class="btn ghost" id="sh">📤 邀请好友</button><a class="btn primary" href="#/send">🎁 去给朋友挂祝福</a>`:`<button class="btn ghost" id="sh">📤 分享</button><button class="btn primary" id="add" data-w>🎁 挂一个祝福</button>`}</div>
+    <p class="foot">绿点 = 你挂的祝福 · 请友善发言，违规内容树主可删除</p>
+    ${TREE.isOwner?`<div class="grid2"><a href="#" class="glass fcard" id="mkimg"><span class="ic">🖼</span><span class="tx"><b>生成分享图</b><small>一张带树号和二维码的精美海报，发朋友圈</small></span><span class="go">›</span></a>${fbCard()}</div>`:fbCard()}`;
   bindOrns(); if($('#all'))$('#all').onclick=e=>{e.preventDefault();showAll();};
-  if(!unlocked) tick();
-  const b=document.createElement('div');b.className='bar';b.id='bar';
-  b.innerHTML=TREE.isOwner?`<button class="btn ghost" id="sh">邀请好友</button><a class="btn primary" href="#/send">🎁 去给朋友挂祝福</a>`:`<button class="btn ghost" id="sh">分享</button><button class="btn primary" id="add">🎁 挂一个祝福</button>`;
-  document.body.appendChild(b);
+  $('#tc').onclick=()=>copy(TREE.code,'树号已复制');
+  if($('#mkimg'))$('#mkimg').onclick=e=>{e.preventDefault();showTreeImage(TREE.code);};
+  renderCd();
   $('#sh').onclick=()=>showShare(TREE.code,false);
   if($('#add')) $('#add').onclick=()=>ME?showAdd():(toast('先登录或注册一下吧'),location.hash='#/login?next='+encodeURIComponent('#/t/'+TREE.code));
   poll=setInterval(refresh,20000);
-}
-function tick(){
-  const f=()=>{const e=$('#cd');if(!e)return clearInterval(cdTimer);let s=Math.max(0,Math.floor((TREE.unlockAt-now())/1000));
-    if(s<=0){clearInterval(cdTimer);route();return;}
-    const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
-    e.innerHTML=`<div><b>${d}</b><span>天</span></div><div><b>${h}</b><span>时</span></div><div><b>${m}</b><span>分</span></div><div><b>${ss}</b><span>秒</span></div>`;};
-  f();cdTimer=setInterval(f,1000);
 }
 async function refresh(){
   if(document.hidden||!TREE)return;
   try{const d=await api('/tree/'+TREE.code);const fresh=d.messages.filter(m=>!seen.has(m.id));TREE=d;fresh.forEach(m=>{seen.add(m.id);addOrn(m);});}catch{}
 }
-function bindOrns(){document.querySelectorAll('.orn').forEach(o=>o.onclick=()=>showMsg(o.dataset.id));}
+function bindOrns(){$$('.orn').forEach(o=>{o.onclick=()=>showMsg(o.dataset.id);o.onkeydown=e=>{if(e.key==='Enter')showMsg(o.dataset.id);};});}
 function addOrn(m){const st=$('#stage');if(!st)return;st.querySelector('.empty')?.remove();st.insertAdjacentHTML('beforeend',ornHTML(m,true));bindOrns();$('#cnt').textContent=TREE.messages.length;}
 function msgCard(m){
   return `<div class="card"><div class="big">${m.sticker||ornIcon(m.orn,44)}</div>
     <div class="txt">${esc(m.text)}</div>
     <div>${(m.tags||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}</div>
-    <div class="from">—— ${esc(m.nick)} ${m.priv?'<span class="badge p">仅TA可见</span>':''}${m.anon?'<span class="badge a">匿名</span>':''}</div><div class="time">${fmt(m.ts)}</div></div>`;
+    <div class="from">—— ${esc(m.nick)} ${m.priv?'<span class="badge p">仅TA可见</span>':''}${m.anon?'<span class="badge a">匿名</span>':''}</div><div class="time">${fmt(m.ts)}</div>
+    ${m.react?`<div class="from" style="margin-top:6px">树主回礼 <span style="font-size:20px">${m.react}</span></div>`:''}</div>`;
 }
 function showMsg(id){
   const m=TREE.messages.find(x=>x.id===id);if(!m)return;
@@ -300,18 +573,27 @@ function showMsg(id){
     const unlocked=!TREE.unlockAt||now()>=TREE.unlockAt;
     const why=!unlocked?'这份祝福还包着呢，<b>平安夜 20:00</b> 一起拆开 🎁':(m.priv?'这是一句悄悄话，只有树主能看到 🔒':'树主把留言墙设成了私密 🔒');
     sheet(`<div class="card" style="text-align:center"><div class="big">${m.priv&&unlocked?'🔒':'🎁'}</div><p style="margin-top:10px;line-height:1.8">${why}</p></div>
-      <div class="row">${canDel?'<button class="btn soft" id="del">删除</button>':''}<button class="btn gold" id="ok">好的</button></div>`);
+      <div class="row">${canDel?'<button class="btn soft" id="del" data-w>删除</button>':''}<button class="btn gold" id="ok">好的</button></div>`);
   }else{
-    sheet(msgCard(m)+`${m.mine?'':`<p style="text-align:right;margin-top:8px"><a href="#" id="rp" style="font-size:12px;color:#a08670">举报</a></p>`}<div class="row">${canDel?'<button class="btn soft" id="del" style="color:#b4232a">删除</button>':''}<button class="btn gold" id="ok">${TREE.isOwner?'收下祝福':'关闭'}</button></div>`);
+    const canCard=!m.priv; // 只有公开祝福能做成分享卡片，悄悄话不外传
+    sheet(msgCard(m)+
+      (TREE.isOwner?`<div class="react"><div class="lbl">回个礼给 TA（对方能看到）</div><div class="chips" id="rx">${REACTS.map(e=>`<span class="chip ${m.react===e?'on':''}" data-e="${e}" data-w>${e}</span>`).join('')}</div><p class="err" id="er"></p></div>`:'')+
+      `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">${canCard?'<button class="btn soft sm" id="mc">🖼 生成祝福卡片</button>':'<span></span>'}${m.mine?'':'<a href="#" id="rp" style="font-size:13px;color:#a08670">举报</a>'}</div>
+      <div class="row">${canDel?'<button class="btn soft" id="del" data-w style="color:#b4232a">删除</button>':''}<button class="btn gold" id="ok">${TREE.isOwner?'收下祝福':'关闭'}</button></div>`);
+    if($('#rx'))$('#rx').onclick=async e=>{const t=e.target.closest('[data-e]');if(!t)return;const em=m.react===t.dataset.e?'':t.dataset.e;
+      try{const d=await api(`/msg/${m.id}/react`,{method:'POST',body:JSON.stringify({emoji:em})});m.react=d.react;$$('#rx .chip').forEach(x=>x.classList.toggle('on',x.dataset.e===m.react));
+        const o=document.querySelector(`.orn[data-id="${m.id}"]`);if(o){o.querySelector('.rx')?.remove();if(m.react)o.insertAdjacentHTML('beforeend',`<span class="rx">${m.react}</span>`);}toast(m.react?'回礼已送出 '+m.react:'已取消回礼');}catch(er){fail('#er',er);}};
+    if($('#mc'))$('#mc').onclick=()=>showMsgImage(m);
   }
   $('#ok').onclick=closeSheet; if($('#del'))$('#del').onclick=()=>del(id); if($('#rp'))$('#rp').onclick=e=>{e.preventDefault();showFeedback(id);};
 }
 function showAll(){
   const list=[...TREE.messages].filter(m=>!m.locked).reverse(), hidden=TREE.messages.length-list.length;
   sheet(`<h3>全部祝福（${list.length}）</h3>${hidden?`<p style="font-size:12px;color:#a08670">另有 ${hidden} 条悄悄话只有树主能看</p>`:''}
-    <div class="list">${list.map(m=>`<div class="item"><div class="e">${m.sticker||ornIcon(m.orn)}</div><div class="t"><b>${esc(m.nick)}</b>${esc(m.text)}<div class="m">${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':''} · ${fmt(m.ts)}</div></div>${TREE.isOwner||m.mine?`<button class="del" data-id="${m.id}">删除</button>`:''}</div>`).join('')||'<p style="padding:20px;text-align:center;color:#a08670">还没有可以看的祝福</p>'}</div>
+    <div class="list">${list.map(m=>`<div class="item"><div class="e">${m.sticker||ornIcon(m.orn)}</div><div class="t"><b>${esc(m.nick)}</b>${esc(m.text)}<div class="m">${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':''} · ${fmt(m.ts)}${m.react?' · 树主回礼 '+m.react:''} · <a href="#" data-open="${m.id}" style="color:inherit">打开</a></div></div>${TREE.isOwner||m.mine?`<button class="del" data-id="${m.id}" data-w>删除</button>`:''}</div>`).join('')||'<p style="padding:20px;text-align:center;color:#a08670">还没有可以看的祝福</p>'}</div>
     <div class="row"><button class="btn gold" id="ok">关闭</button></div>`);
-  $('#ok').onclick=closeSheet; document.querySelectorAll('.list .del').forEach(b=>b.onclick=()=>del(b.dataset.id));
+  $('#ok').onclick=closeSheet; $$('.list .del').forEach(b=>b.onclick=()=>del(b.dataset.id));
+  $$('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();showMsg(a.dataset.open);});
 }
 async function del(id){
   if(!confirm('确定删除这条祝福吗？'))return;
@@ -325,7 +607,7 @@ function showAdd(){
     <div class="picker" id="pk">${Object.keys(ORN).map(k=>`<span data-k="${k}" class="${k==='ball'?'on':''}">${k==='ball'?'<i class="dot"></i>':ORN[k]}</span>`).join('')}</div>
     <label class="l">表情贴纸（拆开时显示的大贴纸，可不选）</label>
     <div class="picker" id="st">${STICKERS.map(k=>`<span data-k="${k}">${k}</span>`).join('')}</div>
-    <label class="l">祝福的话</label>
+    <label class="l" for="tx">祝福的话</label>
     <textarea class="in" id="tx" maxlength="200" placeholder="写下你想对 TA 说的话…"></textarea>
     <div class="emo" id="emo">${EMOJI.map(e=>`<span>${e}</span>`).join('')}</div>
     <div class="hint"><span id="ct">0</span>/200</div>
@@ -336,60 +618,170 @@ function showAdd(){
     <label class="l">署名</label>
     <div class="seg" id="an"><span data-v="0" class="on">署名<small>显示「${esc(ME.nick)}」</small></span><span data-v="1">匿名<small>连树主也不知道是谁</small></span></div>
     ${TREE.unlockAt&&now()<TREE.unlockAt?'<p style="font-size:12px;color:#a08670;margin-top:12px">🎁 这棵树的祝福会在平安夜 20:00 一起拆开，在那之前只有你自己能看到你写的内容。</p>':''}
-    <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="sd">挂上去</button></div>`);
+    <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="sd" data-w>挂上去</button></div><p class="err" id="er" role="alert"></p>`);
   const one=(sel,fn)=>$(sel).onclick=e=>{const t=e.target.closest('span');if(!t||!t.dataset)return;fn(t);};
-  one('#pk',t=>{if(!t.dataset.k)return;document.querySelectorAll('#pk span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.orn=t.dataset.k;});
-  one('#st',t=>{const on=t.classList.contains('on');document.querySelectorAll('#st span').forEach(x=>x.classList.remove('on'));if(!on){t.classList.add('on');s.sticker=t.dataset.k;}else s.sticker='';});
+  one('#pk',t=>{if(!t.dataset.k)return;$$('#pk span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.orn=t.dataset.k;});
+  one('#st',t=>{const on=t.classList.contains('on');$$('#st span').forEach(x=>x.classList.remove('on'));if(!on){t.classList.add('on');s.sticker=t.dataset.k;}else s.sticker='';});
   const tx=$('#tx');tx.oninput=()=>$('#ct').textContent=[...tx.value].length;
   one('#emo',t=>{const p=tx.selectionStart??tx.value.length;tx.value=tx.value.slice(0,p)+t.textContent+tx.value.slice(tx.selectionEnd??p);tx.oninput();});
   const tagClick=t=>{
-    if(t.id==='addtag'){const v=(prompt('自定义标签（8 个字以内）')||'').trim().replace(/^#/,'').slice(0,8);if(!v)return;if(s.tags.size>=4)return toast('最多 4 个标签');s.tags.add(v);t.insertAdjacentHTML('beforebegin',`<span class="chip on" data-t="${esc(v)}">#${esc(v)}</span>`);return;}
+    if(t.id==='addtag'){const v=(prompt('自定义标签（8 个字以内）')||'').trim().replace(/^#/,'').slice(0,8);if(!v)return;if(s.tags.size>=4)return toast('最多 4 个标签');if(s.tags.has(v))return;s.tags.add(v);t.insertAdjacentHTML('beforebegin',`<span class="chip on" data-t="${esc(v)}">#${esc(v)}</span>`);return;}
     const v=t.dataset.t;if(s.tags.has(v)){s.tags.delete(v);t.classList.remove('on');}else{if(s.tags.size>=4)return toast('最多 4 个标签');s.tags.add(v);t.classList.add('on');}
   };
   one('#tg',tagClick);
-  one('#vis',t=>{document.querySelectorAll('#vis span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.priv=t.dataset.v==='1';});
-  one('#an',t=>{document.querySelectorAll('#an span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.anon=t.dataset.v==='1';});
+  one('#vis',t=>{$$('#vis span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.priv=t.dataset.v==='1';});
+  one('#an',t=>{$$('#an span').forEach(x=>x.classList.remove('on'));t.classList.add('on');s.anon=t.dataset.v==='1';});
   $('#cc').onclick=closeSheet;
   $('#sd').onclick=async()=>{
-    const text=tx.value.trim();if(!text)return toast('写点祝福吧');
+    clearErr('#er');const text=tx.value.trim();if(!text)return fail('#er','写点祝福吧');
     const b=$('#sd');b.disabled=true;b.textContent='挂上去中…';
     try{const d=await api(`/tree/${TREE.code}/msg`,{method:'POST',body:JSON.stringify({text,orn:s.orn,sticker:s.sticker,tags:[...s.tags],anon:s.anon,priv:s.priv})});
       TREE.messages.push(d.msg);seen.add(d.msg.id);closeSheet();addOrn(d.msg);toast('祝福已经挂到树上啦 ✨');}
-    catch(e){toast(e.message);b.disabled=false;b.textContent='挂上去';}
+    catch(e){fail('#er',e);b.disabled=false;b.textContent='挂上去';}
   };
 }
+function inviteText(code){return `🎄 来给我的圣诞树挂个祝福吧！平安夜 20:00 一起拆开～\n树号：${code}\n${shareUrl(code)}`;}
 function showShare(code,first){
   const url=shareUrl(code);
   sheet(`<h3>${first?'🎉 你的圣诞树种好啦':'邀请朋友来挂祝福'}</h3>
-    <p style="font-size:14px;line-height:1.8">把链接或树号发给朋友，TA 注册后就能来挂祝福。</p>
-    <div class="card" style="text-align:center;margin-top:10px"><div style="font-size:13px;color:#8a6a50">树号</div><div style="font-size:34px;letter-spacing:8px;font-weight:800;color:#b4232a;font-family:ui-monospace,Menlo,monospace">${code}</div></div>
-    <div class="row"><button class="btn soft" id="c1">复制树号</button><button class="btn primary" id="c2">复制邀请文案</button></div>
+    <p style="font-size:14px;line-height:1.8;color:#5e4532">把链接、树号或分享图发给朋友，TA 注册后就能来挂祝福。</p>
+    <div class="card codebox"><div style="font-size:13px;color:#8a6a50">树号</div><div class="c">${code}</div><div style="font-size:12px;color:#a08670;word-break:break-all;margin-top:4px">${esc(url)}</div></div>
+    <button class="btn primary block" id="img" style="margin-top:14px">🖼 生成分享图</button>
+    <div class="row" style="margin-top:10px"><button class="btn soft" id="ns">📤 一键分享</button><button class="btn soft" id="c3">🔗 复制链接</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn soft" id="c1">复制树号</button><button class="btn soft" id="c2">复制邀请文案</button></div>
     <div class="row" style="margin-top:10px"><button class="btn gold" id="ok">好的</button></div>`);
   $('#c1').onclick=()=>copy(code,'树号已复制');
-  $('#c2').onclick=()=>copy(`🎄 来给我的圣诞树挂个祝福吧！平安夜 20:00 一起拆开～\n树号：${code}\n${url}`,'邀请文案已复制，去发给朋友吧');
+  $('#c2').onclick=()=>copy(inviteText(code),'邀请文案已复制，去发给朋友吧');
+  $('#c3').onclick=()=>copy(url,'链接已复制');
+  $('#ns').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'圣诞树留言墙',text:`🎄 来给我的圣诞树挂个祝福吧！树号 ${code}`,url});}catch{}}else copy(inviteText(code),'已复制邀请文案，去粘贴给朋友吧');};
+  $('#img').onclick=()=>showTreeImage(code);
   $('#ok').onclick=closeSheet;
 }
 
+// ---------- 分享图（Canvas 本地生成）----------
+const IW=1080,IH=1440;
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function font(w,px){return `${w} ${px}px ${getComputedStyle(document.body).fontFamily}`;}
+function fitFont(x,t,w,max,min,maxW){let s=max;x.font=font(w,s);while(s>min&&x.measureText(t).width>maxW){s-=2;x.font=font(w,s);}return s;}
+const NOSTART='，。、！？；：）」』”’》…,.!?;:)~～';
+function wrapLines(x,t,maxW){const out=[];for(const para of String(t).split('\n')){let line='';for(const ch of [...para]){if(x.measureText(line+ch).width>maxW&&line&&!NOSTART.includes(ch)){out.push(line);line=ch;}else line+=ch;}out.push(line);}return out;}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath();}
+function bgPaint(x,seed){
+  const g=x.createLinearGradient(0,0,0,IH);g.addColorStop(0,cssv('--sky1')||'#21466f');g.addColorStop(.55,cssv('--sky2')||'#0d1d33');g.addColorStop(1,cssv('--sky3')||'#050b16');x.fillStyle=g;x.fillRect(0,0,IW,IH);
+  const a=x.createRadialGradient(IW*.85,-60,10,IW*.85,-60,900);a.addColorStop(0,'rgba(120,230,190,.25)');a.addColorStop(1,'rgba(120,230,190,0)');x.fillStyle=a;x.fillRect(0,0,IW,IH);
+  const r=rnd(seed||99);for(let i=0;i<140;i++){x.fillStyle=`rgba(255,255,255,${.25+r()*.6})`;x.beginPath();x.arc(r()*IW,r()*IH,r()*3.2+.8,0,7);x.fill();}
+}
+function glassPanel(x,X,Y,W,H,R){x.save();rr(x,X,Y,W,H,R);x.fillStyle='rgba(8,16,30,.78)';x.fill();const g=x.createLinearGradient(X,Y,X+W,Y+H);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,.06)');x.fillStyle=g;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=40;x.shadowOffsetY=12;x.fill();x.shadowColor='transparent';
+  x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.4)';x.stroke();x.restore();}
+function drawTree(x,ox,oy,s,msgs){
+  x.save();x.translate(ox,oy);x.scale(s,s);
+  const gr=x.createRadialGradient(200,476,10,200,476,190);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.beginPath();x.ellipse(200,476,190,26,0,0,7);x.fill();
+  const tg=x.createLinearGradient(181,0,219,0);tg.addColorStop(0,'#5a3219');tg.addColorStop(1,cssv('--trunk')||'#7a4a28');x.fillStyle=tg;rr(x,181,418,38,52,5);x.fill();
+  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.shadowOffsetY=10;
+  TIERS.forEach((d,i)=>{const p=new Path2D(d);const g=x.createLinearGradient(0,i===0?270:i===1?190:i===2?120:62,0,i===0?445:i===1?356:i===2?270:188);g.addColorStop(0,cssv('--t1')||'#37ad70');g.addColorStop(1,cssv('--t2')||'#0f4f31');x.fillStyle=g;x.fill(p);});
+  x.shadowColor='transparent';
+  x.lineCap='round';x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;SNOWCAP.forEach(d=>x.stroke(new Path2D(d)));
+  x.setLineDash([1,8]);x.lineWidth=2.6;x.strokeStyle=cssv('--gold')||'#f7cd5d';['M90 318 Q200 344 300 312','M120 236 Q200 260 280 230','M74 410 Q200 436 326 404'].forEach(d=>x.stroke(new Path2D(d)));x.setLineDash([]);
+  lightsPos().forEach(([lx,ly,c])=>{x.save();x.shadowColor=c;x.shadowBlur=14;x.fillStyle=c;x.beginPath();x.arc(lx,ly,3.4,0,7);x.fill();x.restore();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(lx-1,ly-1,1.1,0,7);x.fill();});
+  (msgs||[]).slice(0,120).forEach(m=>{const [mx,my]=ornPos(m.id);
+    if(m.orn==='ball'){const c=BALL[hash(m.id)%BALL.length];x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=4;x.fillStyle=c;x.beginPath();x.arc(mx,my,9,0,7);x.fill();x.restore();
+      const h=x.createRadialGradient(mx-3,my-3,0,mx-3,my-3,7);h.addColorStop(0,'rgba(255,255,255,.85)');h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.beginPath();x.arc(mx,my,9,0,7);x.fill();}
+    else{x.font=font(400,20);x.textAlign='center';x.textBaseline='middle';x.fillText(ORN[m.orn]||'⭐',mx,my);}});
+  const hl=x.createRadialGradient(200,52,0,200,52,60);hl.addColorStop(0,'rgba(255,246,200,.95)');hl.addColorStop(.35,'rgba(255,211,77,.45)');hl.addColorStop(1,'rgba(255,211,77,0)');x.fillStyle=hl;x.beginPath();x.arc(200,52,60,0,7);x.fill();
+  const sp=new Path2D(STARP);x.fillStyle='#ffd34d';x.shadowColor='#ffe9a8';x.shadowBlur=24;x.fill(sp);x.shadowBlur=0;x.lineWidth=2.4;x.lineJoin='round';x.strokeStyle='#fff3b0';x.stroke(sp);
+  [[66,438,40,32,'#e5484d','#f5c451'],[292,444,36,26,'#4aa8ff','#fff'],[250,452,30,20,'#c86bff','#f5c451']].forEach(([gx,gy,w,h,c,r])=>{x.fillStyle=c;rr(x,gx,gy,w,h,5);x.fill();x.fillStyle=r;x.fillRect(gx+w/2-3,gy,6,h);});
+  x.restore();
+}
+function drawQR(x,text,X,Y,S){
+  const M=qrMatrix(text);if(!M)return false;const n=M.length,q=3,cell=Math.floor(S/(n+q*2)),real=cell*(n+q*2),ox=X+(S-real)/2,oy=Y+(S-real)/2;
+  x.fillStyle='#fff';rr(x,X,Y,S,S,22);x.fill();x.fillStyle='#14202e';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(M[r][c])x.fillRect(ox+(c+q)*cell,oy+(r+q)*cell,cell,cell);return true;
+}
+function footer(x,code,label){
+  const url=shareUrl(code).replace(/^https:\/\//,''),Y=1158,H=220,X=60,W=IW-120,qs=180;
+  glassPanel(x,X,Y,W,H,44);
+  let qr=false;try{qr=drawQR(x,shareUrl(code),X+W-qs-20,Y+20,qs);}catch{}
+  const tw=W-(qr?qs+20:0)-60,tx=X+36;x.textAlign='left';x.textBaseline='alphabetic';
+  x.fillStyle='rgba(255,255,255,.75)';fitFont(x,label,500,30,20,tw);x.fillText(label,tx,Y+58);
+  x.fillStyle=cssv('--gold')||'#f7cd5d';x.font=`800 76px ui-monospace,"SF Mono",Menlo,monospace`;
+  let ls=14;const cw=x.measureText(code).width+ls*5;if(cw>tw)ls=Math.max(2,(tw-x.measureText(code).width)/5);let cx=tx;for(const ch of code){x.fillText(ch,cx,Y+138);cx+=x.measureText(ch).width+ls;}
+  x.fillStyle='rgba(255,255,255,.9)';fitFont(x,url,600,28,14,tw);x.fillText(url,tx,Y+190);
+}
+async function makeTreeImage(t){
+  try{await document.fonts?.ready;}catch{}
+  const c=document.createElement('canvas');c.width=IW;c.height=IH;const x=c.getContext('2d');
+  bgPaint(x,hash(t.code));
+  x.textAlign='center';x.textBaseline='alphabetic';
+  x.fillStyle='rgba(255,255,255,.72)';x.font=font(600,32);x.fillText('🎄 圣诞树留言墙',IW/2,110);
+  const nm=t.name||'圣诞树';x.fillStyle='#fff';const fs=fitFont(x,nm,800,92,44,IW-140);x.shadowColor='rgba(255,215,120,.5)';x.shadowBlur=30;x.fillText(nm,IW/2,110+fs+28);x.shadowBlur=0;
+  const by=`主人 ${t.ownerNick||''} · 已收到 ${t.count} 个祝福`;x.fillStyle=cssv('--gold')||'#f7cd5d';fitFont(x,by,700,38,22,IW-140);x.fillText(by,IW/2,110+fs+96);
+  drawTree(x,IW/2-1.46*200,318,1.46,t.messages);
+  x.fillStyle='rgba(255,255,255,.88)';x.textAlign='center';const sl='来给我挂一个祝福吧 · 平安夜 20:00 一起拆开 🎁';fitFont(x,sl,600,34,20,IW-120);x.fillText(sl,IW/2,1118);
+  footer(x,t.code,'扫码或输入树号来挂祝福');
+  return c;
+}
+async function makeMsgImage(m,t){
+  try{await document.fonts?.ready;}catch{}
+  const c=document.createElement('canvas');c.width=IW;c.height=IH;const x=c.getContext('2d');
+  bgPaint(x,hash(m.id));
+  drawTree(x,IW-300,40,.62,[]); // 右上角小树点缀
+  x.textAlign='left';x.fillStyle='rgba(255,255,255,.75)';x.font=font(600,32);x.fillText('🎄 圣诞树留言墙 · 祝福卡片',70,110);
+  const X=60,Y=196,W=IW-120,H=870;x.save();rr(x,X,Y,W,H,52);const g=x.createLinearGradient(X,Y,X,Y+H);g.addColorStop(0,'#fffaf2');g.addColorStop(1,'#fbe9cf');x.fillStyle=g;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=50;x.shadowOffsetY=16;x.fill();x.restore();
+  x.textAlign='center';x.font=font(400,130);x.textBaseline='middle';x.fillStyle='#000';
+  if(m.sticker)x.fillText(m.sticker,IW/2,Y+120);else if(m.orn==='ball'){const bg=x.createRadialGradient(IW/2-18,Y+100,4,IW/2,Y+120,60);bg.addColorStop(0,'#ff9a9a');bg.addColorStop(1,'#c62828');x.fillStyle=bg;x.beginPath();x.arc(IW/2,Y+120,58,0,7);x.fill();}else x.fillText(ORN[m.orn]||'⭐',IW/2,Y+120);
+  x.textBaseline='alphabetic';
+  // 正文：自动缩小字号，保证完整放下
+  const tags=(m.tags||[]).map(s=>'#'+s).join('  '),boxTop=Y+230,boxH=H-230-(tags?160:110),tw=W-130;let fs=56,lines,lh;
+  for(;fs>=26;fs-=2){x.font=font(600,fs);lines=wrapLines(x,m.text,tw);lh=fs*1.6;if(lines.length*lh<=boxH)break;}
+  x.fillStyle='#241911';x.textAlign='left';const ty=boxTop+Math.max(0,(boxH-lines.length*lh)/2)+fs;lines.forEach((l,i)=>x.fillText(l,X+65,ty+i*lh));
+  if(tags){x.fillStyle='#b4232a';fitFont(x,tags,700,32,18,tw);x.fillText(tags,X+65,Y+H-120);}
+  x.textAlign='right';x.fillStyle='#7d6450';const from='—— '+(m.nick||'匿名的朋友')+(m.react?'   树主回礼 '+m.react:'');fitFont(x,from,600,36,20,tw);x.fillText(from,X+W-65,Y+H-56);
+  x.textAlign='center';x.fillStyle='rgba(255,255,255,.88)';const sl=`挂在「${t.name}」上的祝福`;fitFont(x,sl,600,34,20,IW-120);x.fillText(sl,IW/2,1140);
+  footer(x,t.code,'也来给 TA 挂一个祝福吧');
+  return c;
+}
+async function showImage(make,fname,title){
+  sheet(`<h3>${title}</h3><p style="font-size:13px;color:#7a5c44;margin-bottom:8px">手机上<b>长按图片</b>即可保存或发送给朋友</p><div id="imgbox"><div class="shot" style="display:flex;align-items:center;justify-content:center;color:#fff">正在生成…</div></div>
+    <div class="row"><a class="btn soft" id="dl" download="${fname}">⬇️ 保存图片</a><button class="btn primary" id="sf">📤 分享图片</button></div><p class="err" id="er"></p>
+    <div class="row" style="margin-top:10px"><button class="btn gold" id="ok">完成</button></div>`);
+  $('#ok').onclick=closeSheet;
+  let c;try{c=await make();}catch(e){return fail('#er','生成失败：'+(e.message||e));}
+  window._lastShot=c;
+  const url=c.toDataURL('image/jpeg',.92);$('#imgbox').innerHTML=`<img class="shot" id="shot" alt="${esc(title)}" src="${url}">`;$('#dl').href=url;
+  $('#sf').onclick=async()=>{
+    try{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const f=new File([blob],fname,{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'圣诞树留言墙'});}
+      else{toast('当前浏览器不支持直接分享，请长按图片保存后发送');}}catch(e){if(e&&e.name!=='AbortError')toast('分享没有成功，可以长按图片保存');}
+  };
+}
+async function treeInfo(code){if(TREE&&TREE.code===code)return TREE;return await api('/tree/'+code);}
+function showTreeImage(code){showImage(async()=>{const t=await treeInfo(code);return makeTreeImage({code:t.code,name:t.name,ownerNick:t.ownerNick,count:t.messages.length,messages:t.messages});},`xmas-tree-${code}.jpg`,'🖼 我的圣诞树分享图');}
+function showMsgImage(m){if(m.priv||m.locked)return toast('悄悄话不能生成分享卡片');const t=TREE;showImage(()=>makeMsgImage(m,t),`xmas-wish-${m.id}.jpg`,'🖼 祝福卡片');}
+
+// ---------- 反馈信箱 ----------
 function showFeedback(msgId){
   let kind=msgId?'举报':'建议';
-  sheet(`<h3>${msgId?'举报这条祝福':'反馈信箱 📮'}</h3><p style="font-size:13px;color:#7a5c44;line-height:1.7">有建议、遇到 Bug、或看到不合适的内容，都可以告诉我们，会定期查看处理。</p>
-    <label class="l">类型</label><div class="chips" id="fk">${['建议','Bug','举报','其他'].map(k=>`<span class="chip ${k===kind?'on':''}" data-k="${k}">${k}</span>`).join('')}</div>
-    <label class="l">内容</label><textarea class="in" id="ft" maxlength="500" placeholder="${msgId?'说说哪里不合适（可选）':'想说点什么…'}"></textarea>
-    <label class="l">联系方式（可选，方便回复你）</label><input class="in" id="fc" maxlength="40" placeholder="邮箱或其他">
-    <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="fs">提交</button></div>`);
-  $('#fk').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('#fk .chip').forEach(x=>x.classList.remove('on'));t.classList.add('on');kind=t.dataset.k;};
+  const K=[['建议','💡'],['Bug','🐞'],['举报','🚩'],['其他','💬']];
+  sheet(`<h3>${msgId?'举报这条祝福 🚩':'反馈信箱 📮'}</h3><p style="font-size:14px;color:#7a5c44;line-height:1.7">有建议、遇到 Bug、或看到不合适的内容，都可以告诉我们，会定期查看处理。</p>
+    <label class="l">选择类型</label><div class="kinds" id="fk">${K.map(([k,i])=>`<span class="${k===kind?'on':''}" data-k="${k}" role="radio" aria-checked="${k===kind}"><i>${i}</i>${k}</span>`).join('')}</div>
+    <label class="l" for="ft">内容</label><textarea class="in big" id="ft" maxlength="500" placeholder="${msgId?'说说哪里不合适（可选）':'想说点什么…越详细越好，例如手机型号、在哪一步出问题'}"></textarea><div class="hint"><span id="fn">0</span>/500</div>
+    <label class="l" for="fc">联系方式（可选，方便回复你）</label><input class="in" id="fc" maxlength="40" placeholder="邮箱或其他">
+    <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="fs" data-w>提交反馈</button></div><p class="err" id="er" role="alert"></p>`);
+  $('#fk').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;$$('#fk span').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-checked','false');});t.classList.add('on');t.setAttribute('aria-checked','true');kind=t.dataset.k;};
+  $('#ft').oninput=()=>$('#fn').textContent=[...$('#ft').value].length;
   $('#cc').onclick=closeSheet;
-  $('#fs').onclick=async()=>{const text=$('#ft').value.trim()||(msgId?'举报留言':'');if(!text)return toast('写点内容吧');
-    try{await api('/feedback',{method:'POST',body:JSON.stringify({kind,text,contact:$('#fc').value.trim(),msg:msgId||''})});closeSheet();toast('收到啦，谢谢你的反馈 💌');}catch(e){toast(e.message);}};
+  $('#fs').onclick=async()=>{clearErr('#er');const text=$('#ft').value.trim()||(msgId?'举报留言':'');if(!text)return fail('#er','写点内容吧');
+    const b=$('#fs');b.disabled=true;
+    try{await api('/feedback',{method:'POST',body:JSON.stringify({kind,text,contact:$('#fc').value.trim(),msg:msgId||''})});closeSheet();toast('收到啦，谢谢你的反馈 💌');}catch(e){fail('#er',e);b.disabled=false;}};
 }
 
 // ---------- 页面：我送出的 ----------
 async function viewSent(){
-  app.innerHTML=`<h1 style="margin-top:6px">我送出的祝福 💌</h1><p class="sub">只有你自己能看到这一页</p><div class="dlist" id="dl"><p class="sub" style="margin-top:20px">加载中…</p></div>`;
+  app.innerHTML=`<h1 style="margin-top:6px">我送出的祝福 💌</h1><p class="sub">只有你自己能看到这一页</p><div class="dlist" id="dl"><p class="sub" style="margin-top:20px">加载中…</p></div>${footHTML()}`;
   try{const d=await api('/sent');
-    $('#dl').innerHTML=d.sent.length?d.sent.map(m=>`<div class="item">${m.sticker?m.sticker+' ':''}${esc(m.text)}<div class="m">送给 <a href="#/t/${m.tree}">${esc(m.treeName)}</a> · ${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':'· 所有人可见'}${m.anon?' · 匿名':''} · ${fmt(m.ts)} · <a href="#" data-id="${m.id}" class="dx">撤回</a></div></div>`).join(''):'<p class="sub" style="margin-top:20px">还没送出祝福，<a href="#/send">去送一个</a></p>';
-    document.querySelectorAll('.dx').forEach(a=>a.onclick=async e=>{e.preventDefault();if(!confirm('撤回这条祝福？'))return;try{await api('/msg/'+a.dataset.id,{method:'DELETE'});a.closest('.item').remove();toast('已撤回');}catch(er){toast(er.message);}});
-  }catch(e){$('#dl').innerHTML=`<p class="sub">${esc(e.message)}</p>`;}
+    $('#dl').innerHTML=d.sent.length?d.sent.map(m=>`<div class="item glass">${m.sticker?m.sticker+' ':''}${esc(m.text)}${m.react?`<span class="rxb">树主回礼 ${m.react}</span>`:''}<div class="m">送给 <a href="#/t/${m.tree}">${esc(m.treeName)}</a> · ${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':'· 所有人可见'}${m.anon?' · 匿名':''} · ${fmt(m.ts)} · <a href="#" data-id="${m.id}" class="dx" data-w>撤回</a></div></div>`).join(''):'<p class="sub" style="margin-top:20px">还没送出祝福，<a href="#/send">去送一个</a></p>';
+    $$('.dx').forEach(a=>a.onclick=async e=>{e.preventDefault();if(!confirm('撤回这条祝福？'))return;try{await api('/msg/'+a.dataset.id,{method:'DELETE'});a.closest('.item').remove();toast('已撤回');}catch(er){toast(er.message);}});
+  }catch(e){$('#dl').innerHTML=`<p class="sub">${esc(e.message)}</p><div style="max-width:260px;margin:14px auto"><button class="btn ghost block" onclick="route()">重试</button></div>`;}
 }
 
 // ---------- 页面：我 ----------
@@ -397,43 +789,56 @@ async function viewMe(){
   try{const d=await api('/me');ME=d.me;setAuth(TOKEN,ME);}catch{}
   if(!ME)return route();
   const xmas=!!ME.unlockAt;
-  app.innerHTML=`<h1 style="margin-top:6px">${esc(ME.nick)}</h1><p class="sub">账号 ${esc(ME.uname)} · 树号 <span class="code">${ME.tree}</span></p>
-  <div class="panel"><h3>我的圣诞树</h3>
-    <div class="field"><label>树的名字</label><input class="in" id="tn" maxlength="14" value="${esc(ME.treeName)}"></div>
-    <div class="field"><label>昵称</label><input class="in" id="nk" maxlength="10" value="${esc(ME.nick)}"></div>
-    <button class="btn gold block" id="sv" style="margin-top:14px">保存</button>
-    <div class="switch"><div>平安夜 20:00 一起拆开<small>关掉后祝福随时都能看</small></div><button class="tg ${xmas?'on':''}" id="t1" role="switch" aria-label="平安夜一起拆开"></button></div>
-    <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2" role="switch" aria-label="留言墙私密"></button></div>
+  app.innerHTML=`<h1 style="margin-top:6px">${esc(ME.nick)}</h1><p class="sub">账号 ${esc(ME.uname)} · 树号 <span class="code" id="mc">${ME.tree}</span></p>
+  ${giftCard()}
+  ${fbCard()}
+  <div class="panel"><h3>🎄 我的圣诞树</h3>
+    <div class="field"><label for="tn">树的名字</label><input class="in" id="tn" maxlength="14" value="${esc(ME.treeName)}"></div>
+    <div class="field"><label for="nk">昵称</label><input class="in" id="nk" maxlength="10" value="${esc(ME.nick)}"></div>
+    <button class="btn gold block" id="sv" data-w style="margin-top:16px">保存</button><p class="err" id="er"></p>
+    <div class="switch"><div>平安夜 20:00 一起拆开<small>关掉后祝福随时都能看</small></div><button class="tg ${xmas?'on':''}" id="t1" data-w role="switch" aria-checked="${xmas}" aria-label="平安夜一起拆开"></button></div>
+    <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2" data-w role="switch" aria-checked="${!!ME.wallPrivate}" aria-label="留言墙私密"></button></div>
+    <div class="row"><button class="btn ghost" id="sh">📤 邀请好友</button><button class="btn ghost" id="im">🖼 分享图</button></div>
   </div>
-  <div class="panel"><h3>隐私与账号</h3>
+  <div class="panel"><h3>🎨 主题</h3>${themePicker()}</div>
+  <div class="panel"><h3>🔒 隐私与账号</h3>
     <p class="note" style="margin-top:0">· 密码只以加密形式保存，任何人（包括开发者）都看不到明文<br>· 不收集手机号、微信、IP 和位置<br>· 「仅TA可见」的祝福只有树主能读到；匿名祝福连树主也不知道作者<br>· 你随时可以撤回自己送出的祝福，或删除自己树上的任何祝福</p>
-    <div class="row"><button class="btn ghost" id="lo">退出登录</button><button class="btn ghost" id="dz" style="color:#ff9b9b">注销账号</button></div>
-  </div>`;
-  $('#sv').onclick=async()=>{try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({treeName:$('#tn').value.trim(),nick:$('#nk').value.trim()})});setAuth(TOKEN,d.me);toast('已保存');}catch(e){toast(e.message);}};
-  $('#t1').onclick=async()=>{const on=$('#t1').classList.contains('on');if(on&&!confirm('关掉后，朋友的祝福马上就能拆开看，确定吗？'))return;try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({unlock:on?'now':'xmas'})});setAuth(TOKEN,d.me);$('#t1').classList.toggle('on');toast('已更新');}catch(e){toast(e.message);}};
-  $('#t2').onclick=async()=>{const on=$('#t2').classList.contains('on');try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({wallPrivate:!on})});setAuth(TOKEN,d.me);$('#t2').classList.toggle('on');toast('已更新');}catch(e){toast(e.message);}};
+    <div class="row"><button class="btn ghost" id="lo">退出登录</button><button class="btn ghost" id="dz" data-w style="color:#ffb3b3">注销账号</button></div>
+  </div>${footHTML()}`;
+  renderCd();
+  $('#mc').onclick=()=>copy(ME.tree,'树号已复制');
+  $('#sh').onclick=()=>showShare(ME.tree,false);$('#im').onclick=()=>showTreeImage(ME.tree);
+  $$('.themes button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);toast('主题：'+THEMES[b.dataset.t]);});
+  $('#sv').onclick=async()=>{clearErr('#er');try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({treeName:$('#tn').value.trim(),nick:$('#nk').value.trim()})});setAuth(TOKEN,d.me);toast('已保存');}catch(e){fail('#er',e);}};
+  const tgl=(el,on)=>{el.classList.toggle('on',on);el.setAttribute('aria-checked',on);};
+  $('#t1').onclick=async()=>{const on=$('#t1').classList.contains('on');if(on&&!confirm('关掉后，朋友的祝福马上就能拆开看，确定吗？'))return;try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({unlock:on?'now':'xmas'})});setAuth(TOKEN,d.me);tgl($('#t1'),!on);toast('已更新');}catch(e){fail('#er',e);}};
+  $('#t2').onclick=async()=>{const on=$('#t2').classList.contains('on');try{const d=await api('/me',{method:'PATCH',body:JSON.stringify({wallPrivate:!on})});setAuth(TOKEN,d.me);tgl($('#t2'),!on);toast('已更新');}catch(e){fail('#er',e);}};
   $('#lo').onclick=async()=>{try{await api('/logout',{method:'POST'});}catch{}setAuth();location.hash='#/login';};
   $('#dz').onclick=()=>{
     sheet(`<h3>注销账号</h3><p style="font-size:14px;line-height:1.8;color:#7a5c44">注销后，你的账号、你的圣诞树、树上的所有祝福，以及你送出的所有祝福都会被<b>永久删除</b>，无法恢复。</p>
-      <label class="l">输入密码确认</label><input class="in" id="dp" type="password">
-      <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="dk">永久注销</button></div>`);
+      <label class="l" for="dp">输入密码确认</label><input class="in" id="dp" type="password">
+      <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="dk" data-w>永久注销</button></div><p class="err" id="er2"></p>`);
     $('#cc').onclick=closeSheet;
-    $('#dk').onclick=async()=>{const pw=$('#dp').value;if(!pw)return toast('请输入密码');try{await api('/me/delete',{method:'POST',body:JSON.stringify({pw:await pwHash(ME.uname,pw)})});setAuth();closeSheet();toast('账号已注销');location.hash='#/login';}catch(e){toast(e.message);}};
+    $('#dk').onclick=async()=>{clearErr('#er2');const pw=$('#dp').value;if(!pw)return fail('#er2','请输入密码');const b=$('#dk');b.disabled=true;
+      try{await api('/me/delete',{method:'POST',body:JSON.stringify({pw:await pwHash(ME.uname,pw)})});setAuth();closeSheet();toast('账号已注销');location.hash='#/login';}catch(e){fail('#er2',e);b.disabled=false;}};
   };
 }
 
 // ---------- 首页 ----------
 function viewLanding(){
-  app.innerHTML=`<h1 style="margin-top:4px">在圣诞树上<br>挂满朋友的祝福</h1>
+  app.innerHTML=`<h1 style="margin-top:4px">在圣诞树上<br><span class="n">挂满朋友的祝福</span></h1>
   <p class="sub">领一棵自己的树 · 朋友来挂祝福 · 平安夜 20:00 一起拆开</p>
   <div class="stage">${treeSVG()}</div>
-  <div class="row" style="max-width:420px;margin:12px auto 0"><a class="btn ghost" href="#/send">我是来送祝福的</a><a class="btn primary" href="#/reg">领我的圣诞树</a></div>
+  <div class="row" style="max-width:440px;margin:14px auto 0"><a class="btn ghost" href="#/send">我是来送祝福的</a><a class="btn primary" href="#/reg">领我的圣诞树</a></div>
+  ${giftCard()}
+  ${fbCard()}
   <p class="foot">可以选「所有人可见」或「仅 TA 可见」，也可以匿名<br>不要手机号 · 密码加密存储 · 随时注销</p>`;
+  renderCd();
 }
 
 // ---------- 路由 ----------
 function route(){
-  clearInterval(poll);clearInterval(cdTimer);$('#bar')?.remove();closeSheet();TREE=null;
+  clearInterval(poll);$('#bar')?.remove();closeSheet();TREE=null;
   const qt=new URLSearchParams(location.search).get('t'); if(qt&&/^[A-Za-z0-9]{6}$/.test(qt)&&!location.hash){history.replaceState(null,'',location.pathname+'#/t/'+qt.toUpperCase());}
   const h=location.hash||'#/', [path,qs]=h.slice(1).split('?'), next=new URLSearchParams(qs||'').get('next')||'';
   renderNav(); scrollTo(0,0);
@@ -448,6 +853,7 @@ function route(){
   viewLanding();
 }
 addEventListener('hashchange',route);
+
 // ---------- 背景音乐（原创八音盒《铃儿响叮当》，公版旋律）----------
 (function(){const a=$('#bgm'),b=$('#music');a.volume=.45;let want=localStorage.getItem('xt_music')!=='off';
  function ui(p){b.classList.toggle('on',p);b.textContent=p?'🎵':'🔇';b.setAttribute('aria-checked',p);}
@@ -457,14 +863,19 @@ addEventListener('hashchange',route);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)a.pause();else if(want&&b.classList.contains('on'))a.play().catch(()=>{});});
 })();
 
-$('#fbk').onclick=e=>{e.preventDefault();showFeedback();};
-
 // ---------- 雪花 ----------
-(function(){const c=$('#snow'),x=c.getContext('2d');let W,H,f=[];const rs=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;};rs();addEventListener('resize',rs);
-for(let i=0;i<70;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.8,s:Math.random()*.6+.3,w:Math.random()*6});
-(function t(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';for(const p of f){p.y+=p.s/600;p.w+=.01;if(p.y>1.02){p.y=-.02;p.x=Math.random();}x.beginPath();x.arc((p.x+Math.sin(p.w)*.01)*W,p.y*H,p.r*devicePixelRatio,0,7);x.fill();}requestAnimationFrame(t);})();})();
+(function(){const c=$('#snow'),x=c.getContext('2d');let W,H,f=[];const dpr=Math.min(2,devicePixelRatio||1);
+ const rs=()=>{W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;if(REDUCED)draw();};
+ const n=Math.round(Math.min(110,Math.max(45,innerWidth*innerHeight/9000)));
+ for(let i=0;i<n;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.7,s:Math.random()*.6+.3,w:Math.random()*6,o:Math.random()*.5+.45});
+ function draw(){x.clearRect(0,0,W,H);for(const p of f){x.fillStyle=`rgba(255,255,255,${p.o})`;x.beginPath();x.arc((p.x+Math.sin(p.w)*.012)*W,p.y*H,p.r*dpr,0,7);x.fill();}}
+ rs();addEventListener('resize',rs);
+ if(!REDUCED)(function t(){if(!document.hidden){for(const p of f){p.y+=p.s/650;p.w+=.01;if(p.y>1.02){p.y=-.02;p.x=Math.random();}}draw();}requestAnimationFrame(t);})();
+})();
 
+setTheme(document.documentElement.dataset.theme||'classic');
 route();
+checkStatus();
 </script>
 </body>
 </html>
