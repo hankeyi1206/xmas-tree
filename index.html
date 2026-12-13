@@ -43,7 +43,7 @@ h1 .n{color:var(--gold)}
 @keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffd76a)}50%{filter:drop-shadow(0 0 18px #ffe9a8)}}
 .count{text-align:center;margin-top:4px;font-size:14px;opacity:.9}
 .count b{color:var(--gold)}
-.empty{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:13px;opacity:.8}
+.empty{position:absolute;left:0;right:0;top:-2%;text-align:center;font-size:13px;opacity:.8}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
   background:linear-gradient(to top,rgba(8,17,31,.97),rgba(8,17,31,0));display:flex;gap:10px;justify-content:center}
 .btn{border:0;border-radius:999px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s;text-decoration:none;text-align:center;display:inline-block}
@@ -220,7 +220,7 @@ function viewLogin(mode='login',next){
     <button class="btn primary block" id="go" style="margin-top:18px">${mode==='login'?'登录':'注册并领取我的树'}</button>
     <p class="note">🔒 不需要手机号和微信。密码在你的手机上先加密 15 万次再上传，服务器不保存明文；不记录 IP；随时可以在「我」里注销账号，所有数据一并删除。忘记密码无法找回，请记牢。</p>
   </div>`;
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>viewLogin(b.dataset.m,next));
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const un=$('#un').value,pw=$('#pw').value;viewLogin(b.dataset.m,next);$('#un').value=un;$('#pw').value=pw;});
   $('#go').onclick=async()=>{
     const un=$('#un').value.trim().toLowerCase(),pw=$('#pw').value;
     if(!/^[a-z0-9_]{3,16}$/.test(un)) return toast('账号需 3-16 位字母、数字或下划线');
@@ -383,8 +383,8 @@ async function viewMe(){
     <div class="field"><label>树的名字</label><input class="in" id="tn" maxlength="14" value="${esc(ME.treeName)}"></div>
     <div class="field"><label>昵称</label><input class="in" id="nk" maxlength="10" value="${esc(ME.nick)}"></div>
     <button class="btn gold block" id="sv" style="margin-top:14px">保存</button>
-    <div class="switch"><div>平安夜 20:00 一起拆开<small>关掉后祝福随时都能看</small></div><button class="tg ${xmas?'on':''}" id="t1"></button></div>
-    <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2"></button></div>
+    <div class="switch"><div>平安夜 20:00 一起拆开<small>关掉后祝福随时都能看</small></div><button class="tg ${xmas?'on':''}" id="t1" role="switch" aria-label="平安夜一起拆开"></button></div>
+    <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2" role="switch" aria-label="留言墙私密"></button></div>
   </div>
   <div class="panel"><h3>隐私与账号</h3>
     <p class="note" style="margin-top:0">· 密码只以加密形式保存，任何人（包括开发者）都看不到明文<br>· 不收集手机号、微信、IP 和位置<br>· 「仅TA可见」的祝福只有树主能读到；匿名祝福连树主也不知道作者<br>· 你随时可以撤回自己送出的祝福，或删除自己树上的任何祝福</p>
@@ -415,7 +415,7 @@ function viewLanding(){
 // ---------- 路由 ----------
 function route(){
   clearInterval(poll);clearInterval(cdTimer);$('#bar')?.remove();closeSheet();TREE=null;
-  const qt=new URLSearchParams(location.search).get('t'); if(qt&&!location.hash){history.replaceState(null,'',location.pathname+'#/t/'+qt.toUpperCase());}
+  const qt=new URLSearchParams(location.search).get('t'); if(qt&&/^[A-Za-z0-9]{6}$/.test(qt)&&!location.hash){history.replaceState(null,'',location.pathname+'#/t/'+qt.toUpperCase());}
   const h=location.hash||'#/', [path,qs]=h.slice(1).split('?'), next=new URLSearchParams(qs||'').get('next')||'';
   renderNav(); scrollTo(0,0);
   const m=path.match(/^\/t\/([A-Za-z0-9]{6})$/);
