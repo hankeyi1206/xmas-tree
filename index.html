@@ -128,6 +128,7 @@ h1 .n{color:var(--gold)}
 <div class="wrap" id="app"></div>
 <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<p class="foot" style="position:relative;z-index:2;margin:0 0 110px"><a href="#" id="fbk">📮 反馈信箱</a></p>
 
 <script>
 const API='https://tree-api.mindmap.us.ci/api';
@@ -296,9 +297,9 @@ function showMsg(id){
     sheet(`<div class="card" style="text-align:center"><div class="big">${m.priv&&unlocked?'🔒':'🎁'}</div><p style="margin-top:10px;line-height:1.8">${why}</p></div>
       <div class="row">${canDel?'<button class="btn soft" id="del">删除</button>':''}<button class="btn gold" id="ok">好的</button></div>`);
   }else{
-    sheet(msgCard(m)+`<div class="row">${canDel?'<button class="btn soft" id="del" style="color:#b4232a">删除</button>':''}<button class="btn gold" id="ok">${TREE.isOwner?'收下祝福':'关闭'}</button></div>`);
+    sheet(msgCard(m)+`${m.mine?'':`<p style="text-align:right;margin-top:8px"><a href="#" id="rp" style="font-size:12px;color:#a08670">举报</a></p>`}<div class="row">${canDel?'<button class="btn soft" id="del" style="color:#b4232a">删除</button>':''}<button class="btn gold" id="ok">${TREE.isOwner?'收下祝福':'关闭'}</button></div>`);
   }
-  $('#ok').onclick=closeSheet; if($('#del'))$('#del').onclick=()=>del(id);
+  $('#ok').onclick=closeSheet; if($('#del'))$('#del').onclick=()=>del(id); if($('#rp'))$('#rp').onclick=e=>{e.preventDefault();showFeedback(id);};
 }
 function showAll(){
   const list=[...TREE.messages].filter(m=>!m.locked).reverse(), hidden=TREE.messages.length-list.length;
@@ -362,6 +363,19 @@ function showShare(code,first){
   $('#c1').onclick=()=>copy(code,'树号已复制');
   $('#c2').onclick=()=>copy(`🎄 来给我的圣诞树挂个祝福吧！平安夜 20:00 一起拆开～\n树号：${code}\n${url}`,'邀请文案已复制，去发给朋友吧');
   $('#ok').onclick=closeSheet;
+}
+
+function showFeedback(msgId){
+  let kind=msgId?'举报':'建议';
+  sheet(`<h3>${msgId?'举报这条祝福':'反馈信箱 📮'}</h3><p style="font-size:13px;color:#7a5c44;line-height:1.7">有建议、遇到 Bug、或看到不合适的内容，都可以告诉我们，会定期查看处理。</p>
+    <label class="l">类型</label><div class="chips" id="fk">${['建议','Bug','举报','其他'].map(k=>`<span class="chip ${k===kind?'on':''}" data-k="${k}">${k}</span>`).join('')}</div>
+    <label class="l">内容</label><textarea class="in" id="ft" maxlength="500" placeholder="${msgId?'说说哪里不合适（可选）':'想说点什么…'}"></textarea>
+    <label class="l">联系方式（可选，方便回复你）</label><input class="in" id="fc" maxlength="40" placeholder="邮箱或其他">
+    <div class="row"><button class="btn soft" id="cc">取消</button><button class="btn primary" id="fs">提交</button></div>`);
+  $('#fk').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('#fk .chip').forEach(x=>x.classList.remove('on'));t.classList.add('on');kind=t.dataset.k;};
+  $('#cc').onclick=closeSheet;
+  $('#fs').onclick=async()=>{const text=$('#ft').value.trim()||(msgId?'举报留言':'');if(!text)return toast('写点内容吧');
+    try{await api('/feedback',{method:'POST',body:JSON.stringify({kind,text,contact:$('#fc').value.trim(),msg:msgId||''})});closeSheet();toast('收到啦，谢谢你的反馈 💌');}catch(e){toast(e.message);}};
 }
 
 // ---------- 页面：我送出的 ----------
@@ -429,6 +443,7 @@ function route(){
   viewLanding();
 }
 addEventListener('hashchange',route);
+$('#fbk').onclick=e=>{e.preventDefault();showFeedback();};
 
 // ---------- 雪花 ----------
 (function(){const c=$('#snow'),x=c.getContext('2d');let W,H,f=[];const rs=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio;};rs();addEventListener('resize',rs);

@@ -6,7 +6,7 @@ import { DurableObject } from 'cloudflare:workers';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+  'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Admin-Key',
   'Access-Control-Max-Age': '86400',
 };
 const BAD = ['傻逼','操你','草泥马','fuck','习近平','共产党','法轮','台独','六四','约炮','赌博','博彩','加微信','加v','色情','裸聊','代孕','枪支','毒品'];
@@ -37,11 +37,13 @@ export class TreeDB extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.env = env;
     this.rl = new Map();
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY, uname TEXT UNIQUE, nick TEXT, salt TEXT, hash TEXT, tree TEXT, created INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS sessions(th TEXT PRIMARY KEY, uid TEXT, exp INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS trees(code TEXT PRIMARY KEY, owner TEXT, name TEXT, unlock_at INTEGER, wall_private INTEGER, created INTEGER)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS msgs(id TEXT PRIMARY KEY, tree TEXT, author TEXT, anon INTEGER, vis INTEGER, nick TEXT, text TEXT, tags TEXT, sticker TEXT, orn TEXT, ts INTEGER)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY, uname TEXT, kind TEXT, text TEXT, contact TEXT, msg TEXT, ts INTEGER, done INTEGER DEFAULT 0, reply TEXT)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_tree ON msgs(tree)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_author ON msgs(author)`);
   }
@@ -184,6 +186,38 @@ export class TreeDB extends DurableObject {
         if (m.author !== u.uid && m.owner !== u.uid) return json({ error: '只有树主或作者可以删除' }, 403);
         this.sql.exec(`DELETE FROM msgs WHERE id=?`, p[1]);
         return json({ ok: true });
+      }
+      // ---- 反馈信箱 ----
+      if (p[0] === 'feedback' && M === 'POST') {
+        if (this.limit('fb:' + ip, 600e3, 5)) return json({ error: '反馈太频繁了，稍后再试' }, 429);
+        const text = cleanMulti(body.text, 500); if (!text) return json({ error: '写点内容吧' }, 400);
+        const kind = ['建议', 'Bug', '举报', '其他'].includes(body.kind) ? body.kind : '其他';
+        const msg = clean(body.msg, 24).replace(/[^a-z0-9]/g, '');
+        this.sql.exec(`INSERT INTO feedback(id,uname,kind,text,contact,msg,ts) VALUES(?,?,?,?,?,?,?)`, Date.now().toString(36) + rand(4), u?.uname || '', kind, text, clean(body.contact, 40), msg, Date.now());
+        return json({ ok: true });
+      }
+      if (p[0] === 'admin') {
+        const key = req.headers.get('X-Admin-Key') || '';
+        if (!this.env.ADMIN_KEY || key !== this.env.ADMIN_KEY) return json({ error: 'forbidden' }, 403);
+        if (p[1] === 'stats') return json({ users: this.one(`SELECT COUNT(*) c FROM users`).c, trees: this.one(`SELECT COUNT(*) c FROM trees`).c, msgs: this.one(`SELECT COUNT(*) c FROM msgs`).c, msgs24h: this.one(`SELECT COUNT(*) c FROM msgs WHERE ts>?`, Date.now() - 86400e3).c, feedbackOpen: this.one(`SELECT COUNT(*) c FROM feedback WHERE done=0`).c, dbBytes: this.ctx.storage.sql.databaseSize });
+        if (p[1] === 'feedback' && M === 'GET') {
+          const all = url.searchParams.get('all') === '1';
+          const rows = this.all(`SELECT * FROM feedback ${all ? '' : 'WHERE done=0'} ORDER BY ts DESC LIMIT 200`);
+          rows.forEach(r => { if (r.msg) { const m = this.one(`SELECT m.text,m.tree,m.ts,a.uname author FROM msgs m LEFT JOIN users a ON a.uid=m.author WHERE m.id=?`, r.msg); r.reported = m || 'deleted'; } });
+          return json({ feedback: rows });
+        }
+        if (p[1] === 'feedback' && p[2] && M === 'POST') { this.sql.exec(`UPDATE feedback SET done=1, reply=? WHERE id=?`, clean(body.note, 300), p[2]); return json({ ok: true }); }
+        if (p[1] === 'msg' && p[2] && M === 'DELETE') { this.sql.exec(`DELETE FROM msgs WHERE id=?`, p[2]); return json({ ok: true }); }
+        if (p[1] === 'scan' && M === 'GET') {
+          const since = Number(url.searchParams.get('since') || Date.now() - 86400e3);
+          const rows = this.all(`SELECT m.id,m.tree,m.text,m.tags,m.ts,a.uname author FROM msgs m LEFT JOIN users a ON a.uid=m.author WHERE m.ts>? ORDER BY m.ts LIMIT 500`, since);
+          return json({ flagged: rows.filter(r => bad(r.text) || bad(r.tags || '')), count: rows.length });
+        }
+        if (p[1] === 'user' && p[2] && M === 'DELETE') {
+          const v = this.one(`SELECT * FROM users WHERE uname=?`, p[2]); if (!v) return json({ error: 'no user' }, 404);
+          this.sql.exec(`DELETE FROM msgs WHERE tree=? OR author=?`, v.tree, v.uid); this.sql.exec(`DELETE FROM trees WHERE code=?`, v.tree);
+          this.sql.exec(`DELETE FROM sessions WHERE uid=?`, v.uid); this.sql.exec(`DELETE FROM users WHERE uid=?`, v.uid); return json({ ok: true });
+        }
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
