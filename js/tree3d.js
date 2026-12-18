@@ -287,6 +287,8 @@ export async function create(container, opts = {}) {
   controls.enableDamping = true; controls.dampingFactor = .08; controls.enablePan = false; controls.rotateSpeed = .7; controls.zoomSpeed = .8;
   controls.minPolarAngle = Math.PI / 2 - .8; controls.maxPolarAngle = Math.PI / 2 + .2;
   if (opts.interactive === false) controls.enabled = false;
+  // 页内的树：竖向滑动交给页面滚动（否则手机上手指落在树上就滚不动页面），横向拖动仍旋转
+  if (opts.scrollY) { canvas.style.touchAction = 'pan-y'; canvas.dataset.pany = '1'; }
 
   let cfg = normalize(opts.cfg), M = null, messages = [], scale = 1, W = 1, Hh = 1, baseDist = 6;
   const root = new THREE.Group(); scene.add(root);

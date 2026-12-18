@@ -24,21 +24,24 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{font-family:var(--font);color:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(120% 70% at 80% -10%,var(--aur),transparent 60%),radial-gradient(ellipse at 50% 0%,var(--sky1) 0%,var(--sky2) 48%,var(--sky3) 100%) fixed;background-color:var(--sky3);transition:background .6s}
+  background-color:var(--sky3)}
+/* 背景渐变放在固定层上（不用 background-attachment:fixed：它会让安卓 Chrome/华为浏览器滚动时走主线程重绘，固定底栏会跟着错位） */
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 70% at 80% -10%,var(--aur),transparent 60%),radial-gradient(ellipse at 50% 0%,var(--sky1) 0%,var(--sky2) 48%,var(--sky3) 100%)}
 a{color:var(--gold)}
 button{font-family:inherit}
 [hidden]{display:none!important}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
-#stars{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 30%,#fffa,transparent),radial-gradient(1px 1px at 62% 44%,#fff6,transparent),radial-gradient(1.2px 1.2px at 88% 36%,#fff9,transparent),radial-gradient(1px 1px at 24% 52%,#fff6,transparent),radial-gradient(1.3px 1.3px at 6% 74%,#fff7,transparent),radial-gradient(1px 1px at 92% 68%,#fff6,transparent),radial-gradient(1.1px 1.1px at 52% 8%,#fff9,transparent);animation:twk 5s ease-in-out infinite alternate}
+#snow{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;z-index:1}
+#stars{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;pointer-events:none;z-index:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 12%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 30%,#fffa,transparent),radial-gradient(1px 1px at 62% 44%,#fff6,transparent),radial-gradient(1.2px 1.2px at 88% 36%,#fff9,transparent),radial-gradient(1px 1px at 24% 52%,#fff6,transparent),radial-gradient(1.3px 1.3px at 6% 74%,#fff7,transparent),radial-gradient(1px 1px at 92% 68%,#fff6,transparent),radial-gradient(1.1px 1.1px at 52% 8%,#fff9,transparent);animation:twk 5s ease-in-out infinite alternate}
 @keyframes twk{to{opacity:.55}}
 
 /* ---------- 液态玻璃 ---------- */
-.glass,.panel,.navcap,.top .ib,.toast,.banner,.cd div,.bar .btn.ghost,.btn.ghost{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+.glass,.panel,.navin,.top .ib,.toast,.banner,.cd div,.bar .btn.ghost,.btn.ghost{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   border:1px solid var(--gb);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.06),inset 0 0 24px rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.28)}
 .glass,.panel{border-radius:28px;position:relative}
 .glass::before,.panel::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.16),transparent 38%)}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-  .glass,.panel,.navcap,.top .ib,.toast,.banner,.cd div,.btn.ghost{background:rgba(24,38,60,.97)}
+  .glass,.panel,.navin,.top .ib,.toast,.banner,.cd div,.btn.ghost{background:rgba(24,38,60,.97)}
   .sheet{background:#fbf6ee!important}.mask{background:rgba(3,8,16,.82)!important}}
 
 /* ---------- 顶栏 ---------- */
@@ -56,13 +59,20 @@ body.maint .top{padding-top:12px}
 .top .ib:active{transform:scale(.88)}
 #music.on{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
-/* ---------- 底部悬浮玻璃胶囊导航 ---------- */
-.navcap{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:999px;width:max-content;max-width:calc(100% - 24px)}
-.navcap a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:70px;height:52px;padding:0 10px;border-radius:999px;text-decoration:none;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;transition:background .35s var(--ease),color .3s,transform .4s var(--spring)}
-.navcap a i{font-style:normal;font-size:20px;line-height:1;transition:transform .45s var(--spring)}
-.navcap a.on{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.2)}
-.navcap a.on i{transform:translateY(-1px) scale(1.12)}
-.navcap a:active{transform:scale(.92)}
+/* ---------- 底部悬浮玻璃胶囊导航 ----------
+   外层 .navcap 是贴底的全宽固定层（不用 left:50%+translateX，也不带 backdrop-filter），自己单独一个合成层；
+   玻璃效果放在内层 .navin。祖先（html/body）上不能出现 transform/filter/backdrop-filter/will-change/contain，否则 fixed 会失效。 */
+.navcap{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
+  padding:0 calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  -webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:opacity .25s}
+.navin{pointer-events:auto;display:flex;gap:4px;padding:6px;border-radius:999px;max-width:100%}
+.navin a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:70px;height:52px;padding:0 10px;border-radius:999px;text-decoration:none;color:rgba(255,255,255,.78);font-size:11px;font-weight:600;white-space:nowrap;transition:background .35s var(--ease),color .3s,transform .4s var(--spring)}
+.navin a i{font-style:normal;font-size:20px;line-height:1;transition:transform .45s var(--spring)}
+.navin a.on{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(0,0,0,.2)}
+.navin a.on i{transform:translateY(-1px) scale(1.12)}
+.navin a:active{transform:scale(.92)}
+/* 触屏上弹出键盘时先藏起底栏和操作条，免得盖住输入框 */
+@media (pointer:coarse){body.kbd .navcap,body.kbd .bar{opacity:0;pointer-events:none}body.kbd .navin{pointer-events:none}}
 
 /* ---------- 内容 ---------- */
 .wrap{position:relative;z-index:2;max-width:580px;margin:0 auto;padding:4px 16px calc(var(--navh) + 140px + env(safe-area-inset-bottom));padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
@@ -77,7 +87,7 @@ h1 .n{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-cli
 .cd div{border-radius:16px;padding:7px 8px;min-width:58px;text-align:center}
 .cd b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.2}
 .cd span{font-size:11px;opacity:.75}
-.stage{position:relative;width:min(100%,max(240px,calc((100vh - 400px)*.8)));width:min(100%,max(240px,calc((100dvh - 400px)*.8)));aspect-ratio:4/5;margin:8px auto 0}
+.stage{position:relative;width:min(100%,max(240px,calc((100vh - 400px)*.8)));width:min(100%,max(240px,calc((100svh - 400px)*.8)));aspect-ratio:4/5;margin:8px auto 0}
 .stage svg.tree{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 34px rgba(0,0,0,.5))}
 .halo{transform-box:fill-box;transform-origin:center;animation:halo 3s ease-in-out infinite}
 @keyframes halo{0%,100%{opacity:.75;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
@@ -95,7 +105,7 @@ h1 .n{background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-cli
 @keyframes pop{0%{transform:translate(-50%,-260%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1)}}
 .count{text-align:center;margin-top:6px;font-size:14px;opacity:.92}
 .count b{color:var(--gold);font-size:16px}
-.stage.lk{width:min(100%,max(240px,calc((100vh - 500px)*.8)));width:min(100%,max(240px,calc((100dvh - 500px)*.8)))}
+.stage.lk{width:min(100%,max(240px,calc((100vh - 500px)*.8)));width:min(100%,max(240px,calc((100svh - 500px)*.8)))}
 .empty{position:absolute;left:0;right:0;top:-2%;text-align:center;font-size:13px;opacity:.85}
 
 /* ---------- 按钮 ---------- */
@@ -229,15 +239,15 @@ body.maint [data-w]{opacity:.38!important;pointer-events:none;filter:grayscale(.
 
 /* ---------- 适配 ---------- */
 @media (max-width:360px){h1{font-size:22px}.wrap{padding-left:12px;padding-right:12px}.top{padding-left:12px;padding-right:12px}.top .logo{font-size:15px}.top .ib{width:38px;height:38px;font-size:17px}
-  .navcap a{min-width:58px;padding:0 6px;height:48px;font-size:10.5px}.navcap a i{font-size:18px}:root{--navh:60px}
+  .navin a{min-width:58px;padding:0 6px;height:48px;font-size:10.5px}.navin a i{font-size:18px}:root{--navh:60px}
   .picker span{min-width:38px;height:38px;font-size:20px}.cd{gap:6px}.cd div{min-width:50px;padding:6px 5px}.cd b{font-size:18px}.btn{padding:12px 14px;font-size:14.5px;min-height:46px}
   .seg span{font-size:12.5px}.kinds span{font-size:13px;padding:10px 2px}.kinds span i{font-size:22px}.fcard{padding:15px;gap:12px}.fcard .ic{width:46px;height:46px;font-size:24px}.panel{padding:16px}
   .codebox .c{font-size:30px;letter-spacing:5px}.sheet{padding-left:16px;padding-right:16px}}
-@media (max-height:540px) and (orientation:landscape){.navcap a{height:42px;flex-direction:row;gap:5px;font-size:12px}.navcap a i{font-size:16px}:root{--navh:50px}
+@media (max-height:540px) and (orientation:landscape){.navin a{height:42px;flex-direction:row;gap:5px;font-size:12px}.navin a i{font-size:16px}:root{--navh:50px}
   .stage,.stage.lk{width:min(100%,max(210px,calc((100vh - 150px)*.8)))}h1{font-size:21px}.sub{font-size:12px}.cd{margin-top:6px}.sheet{max-height:96vh}.top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
   .bar{position:static}.wrap{padding-bottom:calc(var(--navh) + 40px)}}
 @media (min-width:760px){.top{max-width:900px}.wrap{max-width:760px}.mask{align-items:center}.sheet{border-radius:30px;max-width:600px;max-height:88vh}.sheet::before{display:none}
-  .dlist,.panel,.gift,.fcard,.grid2{max-width:600px;margin-left:auto;margin-right:auto}h1{font-size:34px}.navcap a{min-width:92px;font-size:12px}}
+  .dlist,.panel,.gift,.fcard,.grid2{max-width:600px;margin-left:auto;margin-right:auto}h1{font-size:34px}.navin a{min-width:92px;font-size:12px}}
 @media (min-width:760px) and (min-height:760px){.stage{width:min(540px,calc((100vh - 400px)*.8))}.stage.lk{width:min(540px,calc((100vh - 500px)*.8))}}
 @media (min-width:1100px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}.grid2>*{margin-top:16px}}
 
@@ -245,8 +255,8 @@ body.maint [data-w]{opacity:.38!important;pointer-events:none;filter:grayscale(.
 .stage .t3{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#0b1526;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.22);animation:fadein .6s var(--ease)}
 @keyframes fadein{from{opacity:0}}
 .t3c{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
-.stage.s3d{width:100%;aspect-ratio:auto;height:clamp(300px,calc(100vh - 350px),600px);height:clamp(300px,calc(100dvh - 350px),600px);margin-top:12px}
-.stage.s3d.lk{height:clamp(280px,calc(100vh - 450px),560px);height:clamp(280px,calc(100dvh - 450px),560px)}
+.stage.s3d{width:100%;aspect-ratio:auto;height:clamp(300px,calc(100vh - 350px),600px);height:clamp(300px,calc(100svh - 350px),600px);margin-top:12px}
+.stage.s3d.lk{height:clamp(280px,calc(100vh - 450px),560px);height:clamp(280px,calc(100svh - 450px),560px)}
 .stage.s3d>svg.tree,.stage.s3d>.orn{display:none}
 .stage.s3d .empty{top:auto;bottom:40px;z-index:2;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8);padding:0 16px}
 .stage.s3d::after{content:'';position:absolute;inset:0;border-radius:30px;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.14),transparent 30%);z-index:1}
@@ -319,6 +329,75 @@ body.maint .sview{top:0}
   .sview{bottom:0!important;right:calc(min(410px,46vw) + 12px)}
   .sgrab{display:none}}
 @media (orientation:landscape) and (max-height:540px){.spanel{top:8px;bottom:8px;padding-top:6px}.ctl{margin-top:10px}.sfoot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+
+/* ---------- 树页/首页分块：手机上透明（display:contents），保持原来的单列顺序 ---------- */
+.tv,.tvh,.tvs,.tvb,.mv,.mva,.mvb{display:contents}
+/* 「我」页：DOM 分左右两栏（平板横屏用），手机上按原顺序排 */
+body[data-page=me] .wrap{display:flex;flex-direction:column}body[data-page=me] .wrap>*,body[data-page=me] .mva>*,body[data-page=me] .mvb>*{width:100%}
+.mtree{order:3}.mgift{order:1}.mfb{order:2}.mdeco{order:4}.mtheme{order:5}.mpriv{order:6}body[data-page=me] .fblink{order:7}
+.mva>*,.mvb>*,.tvh>*,.tvs>*,.tvb>*{animation:rise .55s var(--spring) both}
+.tvs>*{animation-delay:.05s}.tvb>*{animation-delay:.1s}
+
+/* ---------- 平板竖屏（768×1024 / 820×1180 / 800×1280 / 1024×1366） ---------- */
+@media (min-width:700px) and (orientation:portrait){
+  :root{--navh:68px}
+  .top{max-width:760px}
+  body[data-page=tree] .wrap{max-width:760px}
+  h1{font-size:34px}.sub{font-size:15px}
+  .stage.s3d{height:clamp(420px,calc(100vh - 480px),820px);height:clamp(420px,calc(100svh - 480px),820px)}
+  .stage.s3d.lk{height:clamp(400px,calc(100vh - 580px),780px);height:clamp(400px,calc(100svh - 580px),780px)}
+  .stage:not(.s3d){width:min(100%,max(300px,calc((100svh - 460px)*.8)))}
+  .tv .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:none;margin-top:16px}
+  .tv .grid2>*{margin:0}.tv .grid2>:nth-child(3){grid-column:1/-1}
+  .tv .fcard,.tv .gift{max-width:none}
+  .bar .btn{max-width:300px}
+  .navin a{min-width:96px;height:56px;font-size:12.5px}.navin a i{font-size:21px}
+  .t3ui .ib{width:44px;height:44px}
+}
+/* ---------- 平板横屏 / 桌面（1180×820 / 1366×1024 / 1280×800 / 1440×900）：左边 3D 树，右边信息 ---------- */
+@media (min-width:900px) and (orientation:landscape) and (min-height:600px){
+  :root{--navh:62px}
+  .top{max-width:1240px}
+  body[data-page=tree] .wrap{max-width:1240px;padding-bottom:calc(var(--navh) + 48px + env(safe-area-inset-bottom))}
+  .tv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);grid-template-areas:"s h" "s b";column-gap:36px;align-items:start;grid-template-rows:auto 1fr}
+  .tvh,.tvs,.tvb{display:block;min-width:0}
+  .tvh{grid-area:h;padding-top:18px}.tvs{grid-area:s;position:sticky;top:10px}.tvb{grid-area:b}
+  .tvh h1,.tvh .sub{text-align:left}.tvh h1{font-size:36px}.tvh .sub{font-size:15px}.tvh .cd{justify-content:flex-start}.tvb .fcard b{font-size:17px}.tvb .fcard small{font-size:13.5px}.tvb .foot{font-size:12.5px}
+  .tv .stage{margin-top:4px}
+  .stage.s3d,.stage.s3d.lk{height:clamp(420px,calc(100vh - 190px),860px);height:clamp(420px,calc(100svh - 190px),860px)}
+  .stage:not(.s3d){width:min(100%,calc((100svh - 190px)*.8))}
+  .tvs .count{text-align:center}
+  .tvb .bar{position:static;justify-content:flex-start;margin-top:20px}
+  .tvb .bar .btn{max-width:none;flex:1}
+  .tvb .foot{text-align:left;margin-top:14px}
+  .tv .grid2{display:block;max-width:none}
+  .tv .fcard,.tv .gift,.tv .row.hrow{max-width:none!important}
+  .tv.home .tvh{padding-top:clamp(20px,8vh,90px)}
+  .tv.home .tvb .row{margin-top:22px!important}
+  .tv.home .tvb .foot{text-align:left}
+  .navin a{min-width:108px;height:52px;flex-direction:row;gap:8px;font-size:14px}.navin a i{font-size:19px}
+  .t3ui .ib{width:44px;height:44px}
+  .sheet{max-width:620px}
+}
+@media (min-width:1300px) and (orientation:landscape) and (min-height:600px){.tv{column-gap:48px}}
+@media (min-width:900px) and (orientation:landscape) and (min-height:600px){
+  body[data-page=me] .wrap{max-width:1080px}
+  .mv{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}
+  .mvb,.mva{display:block;min-width:0}.mv>.mvb:first-child{grid-column:2;grid-row:1}.mv>.mva{grid-column:1;grid-row:1/span 2}.mv>.mva+.mvb{grid-column:2;grid-row:2}
+  .mv .panel,.mv .fcard,.mv .gift{max-width:none!important;margin-left:0!important;margin-right:0!important}
+  body[data-page=sent] .wrap{max-width:820px}body[data-page=sent] .dlist{max-width:none}
+}
+
+/* ---------- 定制工作台：平板竖屏用居中浮动卡片面板，横屏/宽屏右侧停靠 ---------- */
+@media (min-width:700px) and (max-width:899px) and (orientation:portrait){
+  .studio{--ph:42vh}
+  .spanel{left:16px;right:16px;bottom:16px;max-width:760px;margin:0 auto;border-radius:28px;border-bottom:1px solid rgba(255,255,255,.22)}
+  .sview{bottom:calc(var(--ph) + 8px)}
+  .sfoot{padding-bottom:12px}
+  .stabs button{padding:9px 16px;font-size:14.5px}
+}
+@media (min-width:1200px){.spanel{width:440px}.sview{right:464px!important}}
+@media (min-width:700px){.stabs{flex-wrap:wrap;overflow:visible;row-gap:6px}.ctl .lb{font-size:14px}.opt button{font-size:14px;padding:9px 15px}.sw button{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -383,7 +462,7 @@ async function api(path,opt={}){
     if(i!==AI){AI=i;localStorage.setItem('xt_api',String(i));}
     const {r,d}=res;
     if(r.status===503&&d.maintenance){setMaint({msg:d.error});}
-    if(r.status===401&&TOKEN&&!path.startsWith('/login')){setAuth();renderNav();}
+    if(r.status===401&&TOKEN&&!path.startsWith('/login')&&path!=='/me/delete'){setAuth();renderNav();} // 注销时输错密码也是 401，不能当成登录过期把人踢下线
     if(!r.ok){const er=new Error(d.error||'出错了（'+r.status+'）');er.status=r.status;throw er;}
     return d;
   }
@@ -521,7 +600,7 @@ function renderNav(){
   const r=location.hash||'#/';
   const items=ME?[['#/','🎄','我的树'],['#/send','🎁','送祝福'],['#/sent','💌','送出的'],['#/me','👤','我']]:[['#/','🏠','首页'],['#/send','🎁','送祝福'],['#/login','🔑','登录']];
   const cur=(ME&&r==='#/t/'+ME.tree)?'#/':(r==='#/reg'?'#/login':r.split('?')[0]);
-  $('#nav').innerHTML=items.map(([h,i,t])=>`<a href="${h}" class="${(cur===h||(h==='#/'&&cur===''))?'on':''}" ${cur===h?'aria-current="page"':''}><i>${i}</i>${t}</a>`).join('');
+  $('#nav').innerHTML='<div class="navin">'+items.map(([h,i,t])=>`<a href="${h}" class="${(cur===h||(h==='#/'&&cur===''))?'on':''}" ${cur===h?'aria-current="page"':''}><i>${i}</i>${t}</a>`).join('')+'</div>';
 }
 
 // ---------- 3D 树（Three.js 本地加载；不支持 WebGL / 加载失败时自动用 2D 树）----------
@@ -534,16 +613,16 @@ function has3D(){
 function load3D(){ if(!has3D())return Promise.resolve(null); return T3P||(T3P=import('./js/tree3d.js').then(m=>T3M=m).catch(e=>{console.warn('3D 加载失败，使用 2D 树',e);T3P=null;GLOK=false;return null;})); }
 function drop3D(){ const t=T3;T3=null;try{t?.dispose();}catch{} }
 function tint2D(stage,d){ if(!stage||!d||!d.color)return; stage.style.setProperty('--t1',d.color.grad?d.color.needle2:d.color.needle); stage.style.setProperty('--t2',d.color.needle); stage.style.setProperty('--trunk',d.color.trunk); }
-async function mount3D(stage,{cfg,messages,onPick,owner,code}){
+async function mount3D(stage,{cfg,messages,onPick,owner,code}){ // 页内的树：竖向滑动滚页面（scrollY），横向拖动转树
   const m=await load3D(); if(!m||!stage||!stage.isConnected)return null;
   const box=document.createElement('div');box.className='t3';stage.prepend(box);
   let inst;
-  try{ inst=await m.create(box,{cfg,messages,onPick,onFail:()=>{if(T3===inst)drop3D();stage.classList.remove('s3d');box.remove();stage.querySelector('.t3ui')?.remove();}}); }
+  try{ inst=await m.create(box,{cfg,messages,onPick,scrollY:true,onFail:()=>{if(T3===inst)drop3D();stage.classList.remove('s3d');box.remove();stage.querySelector('.t3ui')?.remove();}}); }
   catch(e){ console.warn('3D 初始化失败，使用 2D 树',e); box.remove(); return null; }
   if(!stage.isConnected){ inst.dispose(); return null; }
   drop3D(); T3=inst; T3.code=code||''; stage.classList.add('s3d');
   const spinBtn=T3.reduced?'':`<button class="ib" id="t3spin" aria-pressed="${T3.autoRotate()}" aria-label="自动旋转" title="自动旋转"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>`;
-  stage.insertAdjacentHTML('beforeend',`<div class="t3ui">${owner?'<a class="ib" href="#/studio" aria-label="定制我的 3D 树" title="定制我的树">🎨</a>':''}${spinBtn}<button class="ib" id="t3home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button></div><div class="t3hint">拖动旋转 · 双指缩放 · 双击复位${(messages||[]).length?' · 点挂件看祝福':''}</div>`);
+  stage.insertAdjacentHTML('beforeend',`<div class="t3ui">${owner?'<a class="ib" href="#/studio" aria-label="定制我的 3D 树" title="定制我的树">🎨</a>':''}${spinBtn}<button class="ib" id="t3home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button></div><div class="t3hint">${matchMedia('(pointer:coarse)').matches?'左右拖动旋转':'拖动旋转'} · 双指缩放 · 双击复位${(messages||[]).length?' · 点挂件看祝福':''}</div>`);
   const sb=stage.querySelector('#t3spin'); if(sb)sb.onclick=()=>{const on=!T3.autoRotate();T3.setAutoRotate(on);sb.setAttribute('aria-pressed',on);toast(on?'自动旋转：开':'自动旋转：关');};
   stage.querySelector('#t3home').onclick=()=>T3?.reset();
   return T3;
@@ -642,15 +721,15 @@ async function viewTree(code){
   try{ TREE=await api('/tree/'+code); }catch(e){ app.innerHTML=`<h1 style="margin-top:30px">🎄</h1><p class="sub">${esc(e.message)}</p><div style="max-width:300px;margin:20px auto;display:flex;flex-direction:column;gap:10px"><button class="btn primary block" onclick="route()">重新加载</button><a class="btn ghost block" href="#/send">换个树号</a></div>`; return; }
   skew=TREE.now-Date.now(); seen=new Set(TREE.messages.map(m=>m.id));
   const unlocked=!TREE.unlockAt||now()>=TREE.unlockAt, n=TREE.messages.length;
-  app.innerHTML=`<h1><span class="n">${esc(TREE.name)}</span>${TREE.isOwner?'<span class="badge o">我的</span>':''}</h1>
+  app.innerHTML=`<section class="tv"><div class="tvh"><h1><span class="n">${esc(TREE.name)}</span>${TREE.isOwner?'<span class="badge o">我的</span>':''}</h1>
     <p class="sub">树号 <span class="code" id="tc" title="点击复制">${TREE.code}</span> · ${TREE.isOwner?'点一点装饰，看看朋友们的祝福':'挂一个祝福给 '+esc(TREE.ownerNick)}</p>
-    ${unlocked?'':`<p class="sub" style="margin-top:8px">🎁 所有祝福将在 <b style="color:var(--gold)">平安夜 20:00</b> 一起拆开</p>${cdHTML(TREE.unlockAt,true)}`}
-    <div class="stage ${unlocked?'':'lk'}" id="stage">${treeSVG()}${TREE.messages.map(m=>ornHTML(m,false)).join('')}${n?'':'<div class="empty">树上还空空的，来挂第一个祝福吧 ✨</div>'}</div>
+    ${unlocked?'':`<p class="sub" style="margin-top:8px">🎁 所有祝福将在 <b style="color:var(--gold)">平安夜 20:00</b> 一起拆开</p>${cdHTML(TREE.unlockAt,true)}`}</div>
+    <div class="tvs"><div class="stage ${unlocked?'':'lk'}" id="stage">${treeSVG()}${TREE.messages.map(m=>ornHTML(m,false)).join('')}${n?'':'<div class="empty">树上还空空的，来挂第一个祝福吧 ✨</div>'}</div>
     <p class="count">已挂 <b id="cnt">${n}</b> 个祝福${unlocked&&n?` · <a href="#" id="all">看全部</a>`:''}</p>
-    ${TREE.wallPrivate&&!TREE.isOwner?'<p class="sub">🔒 树主设置了留言墙私密，祝福只有 TA 能看到</p>':''}
-    <div class="bar" id="bar">${TREE.isOwner?`<button class="btn ghost" id="sh">📤 邀请好友</button><a class="btn primary" href="#/send">🎁 去给朋友挂祝福</a>`:`<button class="btn ghost" id="sh">📤 分享</button><button class="btn primary" id="add" data-w>🎁 挂一个祝福</button>`}</div>
+    ${TREE.wallPrivate&&!TREE.isOwner?'<p class="sub">🔒 树主设置了留言墙私密，祝福只有 TA 能看到</p>':''}</div>
+    <div class="tvb"><div class="bar" id="bar">${TREE.isOwner?`<button class="btn ghost" id="sh">📤 邀请好友</button><a class="btn primary" href="#/send">🎁 去给朋友挂祝福</a>`:`<button class="btn ghost" id="sh">📤 分享</button><button class="btn primary" id="add" data-w>🎁 挂一个祝福</button>`}</div>
     <p class="foot">绿点 = 你挂的祝福 · 请友善发言，违规内容树主可删除</p>
-    ${TREE.isOwner?`<div class="grid2"><a href="#/studio" class="glass fcard" id="mkdeco"><span class="ic">🎨</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，实时预览</small></span><span class="go">›</span></a><a href="#" class="glass fcard" id="mkimg"><span class="ic">🖼</span><span class="tx"><b>生成分享图</b><small>一张带树号和二维码的精美海报，发朋友圈</small></span><span class="go">›</span></a>${fbCard()}</div>`:fbCard()}`;
+    ${TREE.isOwner?`<div class="grid2"><a href="#/studio" class="glass fcard" id="mkdeco"><span class="ic">🎨</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，实时预览</small></span><span class="go">›</span></a><a href="#" class="glass fcard" id="mkimg"><span class="ic">🖼</span><span class="tx"><b>生成分享图</b><small>一张带树号和二维码的精美海报，发朋友圈</small></span><span class="go">›</span></a>${fbCard()}</div>`:fbCard()}</div></section>`;
   bindOrns(); if($('#all'))$('#all').onclick=e=>{e.preventDefault();showAll();};
   tint2D($('#stage'),TREE.deco);
   mount3D($('#stage'),{cfg:TREE.deco,messages:TREE.messages,onPick:showMsg,owner:TREE.isOwner,code:TREE.code});
@@ -698,7 +777,7 @@ function showMsg(id){
 function showAll(){
   const list=[...TREE.messages].filter(m=>!m.locked).reverse(), hidden=TREE.messages.length-list.length;
   sheet(`<h3>全部祝福（${list.length}）</h3>${hidden?`<p style="font-size:12px;color:#a08670">另有 ${hidden} 条悄悄话只有树主能看</p>`:''}
-    <div class="list">${list.map(m=>`<div class="item"><div class="e">${m.sticker||ornIcon(m.orn)}</div><div class="t"><b>${esc(m.nick)}</b>${esc(m.text)}<div class="m">${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':''} · ${fmt(m.ts)}${m.react?' · 树主回礼 '+m.react:''} · <a href="#" data-open="${m.id}" style="color:inherit">打开</a></div></div>${TREE.isOwner||m.mine?`<button class="del" data-id="${m.id}" data-w>删除</button>`:''}</div>`).join('')||'<p style="padding:20px;text-align:center;color:#a08670">还没有可以看的祝福</p>'}</div>
+    <div class="list">${list.map(m=>`<div class="item"><div class="e">${m.sticker||ornIcon(m.orn)}</div><div class="t"><b>${esc(m.nick)}</b>${esc(m.text)}<div class="m">${[(m.tags||[]).map(t=>'#'+esc(t)).join(' '),m.priv?'仅TA可见':'',fmt(m.ts),m.react?'树主回礼 '+m.react:'',`<a href="#" data-open="${m.id}" style="color:inherit">打开</a>`].filter(Boolean).join(' · ')}</div></div>${TREE.isOwner||m.mine?`<button class="del" data-id="${m.id}" data-w>删除</button>`:''}</div>`).join('')||'<p style="padding:20px;text-align:center;color:#a08670">还没有可以看的祝福</p>'}</div>
     <div class="row"><button class="btn gold" id="ok">关闭</button></div>`);
   $('#ok').onclick=closeSheet; $$('.list .del').forEach(b=>b.onclick=()=>del(b.dataset.id));
   $$('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();showMsg(a.dataset.open);});
@@ -906,7 +985,7 @@ function showFeedback(msgId){
 async function viewSent(){
   app.innerHTML=`<h1 style="margin-top:6px">我送出的祝福 💌</h1><p class="sub">只有你自己能看到这一页</p><div class="dlist" id="dl"><p class="sub" style="margin-top:20px">加载中…</p></div>${footHTML()}`;
   try{const d=await api('/sent');
-    $('#dl').innerHTML=d.sent.length?d.sent.map(m=>`<div class="item glass">${m.sticker?m.sticker+' ':''}${esc(m.text)}${m.react?`<span class="rxb">树主回礼 ${m.react}</span>`:''}<div class="m">送给 <a href="#/t/${m.tree}">${esc(m.treeName)}</a> · ${(m.tags||[]).map(t=>'#'+esc(t)).join(' ')} ${m.priv?'· 仅TA可见':'· 所有人可见'}${m.anon?' · 匿名':''} · ${fmt(m.ts)} · <a href="#" data-id="${m.id}" class="dx" data-w>撤回</a></div></div>`).join(''):'<p class="sub" style="margin-top:20px">还没送出祝福，<a href="#/send">去送一个</a></p>';
+    $('#dl').innerHTML=d.sent.length?d.sent.map(m=>`<div class="item glass">${m.sticker?m.sticker+' ':''}${esc(m.text)}${m.react?`<span class="rxb">树主回礼 ${m.react}</span>`:''}<div class="m">${[`送给 <a href="#/t/${m.tree}">${esc(m.treeName)}</a>`,(m.tags||[]).map(t=>'#'+esc(t)).join(' '),m.priv?'仅TA可见':'所有人可见',m.anon?'匿名':'',fmt(m.ts),`<a href="#" data-id="${m.id}" class="dx" data-w>撤回</a>`].filter(Boolean).join(' · ')}</div></div>`).join(''):'<p class="sub" style="margin-top:20px">还没送出祝福，<a href="#/send">去送一个</a></p>';
     $$('.dx').forEach(a=>a.onclick=async e=>{e.preventDefault();if(!confirm('撤回这条祝福？'))return;try{await api('/msg/'+a.dataset.id,{method:'DELETE'});a.closest('.item').remove();toast('已撤回');}catch(er){toast(er.message);}});
   }catch(e){$('#dl').innerHTML=`<p class="sub">${esc(e.message)}</p><div style="max-width:260px;margin:14px auto"><button class="btn ghost block" onclick="route()">重试</button></div>`;}
 }
@@ -917,9 +996,8 @@ async function viewMe(){
   if(!ME)return route();
   const xmas=!!ME.unlockAt;
   app.innerHTML=`<h1 style="margin-top:6px">${esc(ME.nick)}</h1><p class="sub">账号 ${esc(ME.uname)} · 树号 <span class="code" id="mc">${ME.tree}</span></p>
-  ${giftCard()}
-  ${fbCard()}
-  <div class="panel"><h3>🎄 我的圣诞树</h3>
+  <section class="mv"><div class="mvb">
+  <div class="panel mtree"><h3>🎄 我的圣诞树</h3>
     <div class="field"><label for="tn">树的名字</label><input class="in" id="tn" maxlength="14" value="${esc(ME.treeName)}"></div>
     <div class="field"><label for="nk">昵称</label><input class="in" id="nk" maxlength="10" value="${esc(ME.nick)}"></div>
     <button class="btn gold block" id="sv" data-w style="margin-top:16px">保存</button><p class="err" id="er"></p>
@@ -927,12 +1005,14 @@ async function viewMe(){
     <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2" data-w role="switch" aria-checked="${!!ME.wallPrivate}" aria-label="留言墙私密"></button></div>
     <div class="row"><button class="btn ghost" id="sh">📤 邀请好友</button><button class="btn ghost" id="im">🖼 分享图</button></div>
   </div>
-  <a href="#/studio" class="glass fcard"><span class="ic">🌲</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，朋友打开就能看到</small></span><span class="go">›</span></a>
-  <div class="panel"><h3>🎨 界面主题</h3>${themePicker()}</div>
-  <div class="panel"><h3>🔒 隐私与账号</h3>
+  </div><div class="mva">${giftCard().replace('glass gift','glass gift mgift')}
+  ${fbCard().replace('glass fcard','glass fcard mfb')}
+  <a href="#/studio" class="glass fcard mdeco"><span class="ic">🌲</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，朋友打开就能看到</small></span><span class="go">›</span></a>
+  <div class="panel mtheme"><h3>🎨 界面主题</h3>${themePicker()}</div></div><div class="mvb">
+  <div class="panel mpriv"><h3>🔒 隐私与账号</h3>
     <p class="note" style="margin-top:0">· 密码只以加密形式保存，任何人（包括开发者）都看不到明文<br>· 不收集手机号、微信、IP 和位置<br>· 「仅TA可见」的祝福只有树主能读到；匿名祝福连树主也不知道作者<br>· 你随时可以撤回自己送出的祝福，或删除自己树上的任何祝福</p>
     <div class="row"><button class="btn ghost" id="lo">退出登录</button><button class="btn ghost" id="dz" data-w style="color:#ffb3b3">注销账号</button></div>
-  </div>${footHTML()}`;
+  </div></div></section>${footHTML()}`;
   renderCd();
   $('#mc').onclick=()=>copy(ME.tree,'树号已复制');
   $('#sh').onclick=()=>showShare(ME.tree,false);$('#im').onclick=()=>showTreeImage(ME.tree);
@@ -1078,13 +1158,13 @@ addEventListener('beforeunload',e=>{if(STUDIO&&STUDIO.dirty()){e.preventDefault(
 
 // ---------- 首页 ----------
 function viewLanding(){
-  app.innerHTML=`<h1 style="margin-top:4px">在圣诞树上<br><span class="n">挂满朋友的祝福</span></h1>
-  <p class="sub">领一棵自己的树 · 朋友来挂祝福 · 平安夜 20:00 一起拆开</p>
-  <div class="stage">${treeSVG()}</div>
-  <div class="row" style="max-width:440px;margin:14px auto 0"><a class="btn ghost" href="#/send">我是来送祝福的</a><a class="btn primary" href="#/reg">领我的圣诞树</a></div>
+  app.innerHTML=`<section class="tv home"><div class="tvh"><h1 style="margin-top:4px">在圣诞树上<br><span class="n">挂满朋友的祝福</span></h1>
+  <p class="sub">领一棵自己的树 · 朋友来挂祝福 · 平安夜 20:00 一起拆开</p></div>
+  <div class="tvs"><div class="stage">${treeSVG()}</div></div>
+  <div class="tvb"><div class="row hrow" style="max-width:440px;margin:14px auto 0"><a class="btn ghost" href="#/send">我是来送祝福的</a><a class="btn primary" href="#/reg">领我的圣诞树</a></div>
   ${giftCard()}
   ${fbCard()}
-  <p class="foot">可以选「所有人可见」或「仅 TA 可见」，也可以匿名<br>不要手机号 · 密码加密存储 · 随时注销</p>`;
+  <p class="foot">可以选「所有人可见」或「仅 TA 可见」，也可以匿名<br>不要手机号 · 密码加密存储 · 随时注销</p></div></section>`;
   renderCd();
   mount3D($('.stage'),{cfg:null,messages:[]});
 }
@@ -1096,6 +1176,7 @@ function route(){
   const qt=new URLSearchParams(location.search).get('t'); if(qt&&/^[A-Za-z0-9]{6}$/.test(qt)&&!location.hash){history.replaceState(null,'',location.pathname+'#/t/'+qt.toUpperCase());}
   const h=location.hash||'#/', [path,qs]=h.slice(1).split('?'), next=new URLSearchParams(qs||'').get('next')||'';
   renderNav(); scrollTo(0,0);
+  document.body.dataset.page=(!path||path==='/'||/^\/t\//.test(path))?'tree':path.slice(1);
   const m=path.match(/^\/t\/([A-Za-z0-9]{6})$/);
   if(m) return viewTree(m[1].toUpperCase());
   if(path==='/login') return ME?(location.hash=next||'#/'):viewLogin('login',next);
@@ -1120,13 +1201,24 @@ addEventListener('hashchange',route);
 
 // ---------- 雪花 ----------
 (function(){const c=$('#snow'),x=c.getContext('2d');let W,H,f=[];const dpr=Math.min(2,devicePixelRatio||1);
- const rs=()=>{W=c.width=innerWidth*dpr;H=c.height=innerHeight*dpr;if(REDUCED)draw();};
+ let lw=0,lh=0;const rs=()=>{if(innerWidth===lw&&innerHeight<=lh)return;if(innerWidth!==lw)lh=0;lw=innerWidth;lh=Math.max(lh,innerHeight);W=c.width=lw*dpr;H=c.height=lh*dpr;c.style.height=lh+'px';if(REDUCED)draw();};
  const n=Math.round(Math.min(110,Math.max(45,innerWidth*innerHeight/9000)));
  for(let i=0;i<n;i++)f.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.7,s:Math.random()*.6+.3,w:Math.random()*6,o:Math.random()*.5+.45});
  function draw(){x.clearRect(0,0,W,H);for(const p of f){x.fillStyle=`rgba(255,255,255,${p.o})`;x.beginPath();x.arc((p.x+Math.sin(p.w)*.012)*W,p.y*H,p.r*dpr,0,7);x.fill();}}
  rs();addEventListener('resize',rs);
  if(!REDUCED)(function t(){if(!document.hidden){for(const p of f){p.y+=p.s/650;p.w+=.01;if(p.y>1.02){p.y=-.02;p.x=Math.random();}}draw();}requestAnimationFrame(t);})();
 })();
+
+// ---------- 底栏：键盘弹出时隐藏；滚动/地址栏伸缩后自检位置，个别浏览器把固定层算错时强制重排 ----------
+(function(){const nav=$('#nav'),B=document.body,isIn=e=>e&&e.matches&&e.matches('input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,[contenteditable]');
+ document.addEventListener('focusin',e=>{if(isIn(e.target))B.classList.add('kbd');});
+ document.addEventListener('focusout',()=>setTimeout(()=>{if(!isIn(document.activeElement))B.classList.remove('kbd');},60));
+ let t=0;const chk=()=>{const inn=nav.firstElementChild;if(!inn||B.classList.contains('studio')||B.classList.contains('kbd'))return;
+   const r=inn.getBoundingClientRect(),vb=innerHeight;if(r.height&&(r.bottom>vb+1||r.bottom<vb-140)){nav.style.display='none';void nav.offsetHeight;nav.style.display='';window._navFix=(window._navFix||0)+1;}};
+ const sch=()=>{clearTimeout(t);t=setTimeout(chk,150);};
+ addEventListener('scroll',sch,{passive:true});addEventListener('resize',sch);addEventListener('orientationchange',sch);
+ if(window.visualViewport){visualViewport.addEventListener('resize',sch);visualViewport.addEventListener('scroll',sch);}
+ window._navCheck=chk;})();
 
 setTheme(document.documentElement.dataset.theme||'classic');
 route();
