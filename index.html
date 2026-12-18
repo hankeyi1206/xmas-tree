@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#0d1d33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="js/tree3d.js">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <script>try{var th=localStorage.getItem('xt_theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}</script>
 <style>
@@ -238,6 +240,85 @@ body.maint [data-w]{opacity:.38!important;pointer-events:none;filter:grayscale(.
   .dlist,.panel,.gift,.fcard,.grid2{max-width:600px;margin-left:auto;margin-right:auto}h1{font-size:34px}.navcap a{min-width:92px;font-size:12px}}
 @media (min-width:760px) and (min-height:760px){.stage{width:min(540px,calc((100vh - 400px)*.8))}.stage.lk{width:min(540px,calc((100vh - 500px)*.8))}}
 @media (min-width:1100px){.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px}.grid2>*{margin-top:16px}}
+
+/* ---------- 3D 树 ---------- */
+.stage .t3{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#0b1526;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.22);animation:fadein .6s var(--ease)}
+@keyframes fadein{from{opacity:0}}
+.t3c{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+.stage.s3d{width:100%;aspect-ratio:auto;height:clamp(300px,calc(100vh - 350px),600px);height:clamp(300px,calc(100dvh - 350px),600px);margin-top:12px}
+.stage.s3d.lk{height:clamp(280px,calc(100vh - 450px),560px);height:clamp(280px,calc(100dvh - 450px),560px)}
+.stage.s3d>svg.tree,.stage.s3d>.orn{display:none}
+.stage.s3d .empty{top:auto;bottom:40px;z-index:2;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8);padding:0 16px}
+.stage.s3d::after{content:'';position:absolute;inset:0;border-radius:30px;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.14),transparent 30%);z-index:1}
+.t3ui{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.t3ui .ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-decoration:none;cursor:pointer;border:1px solid var(--gb);
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
+.t3ui .ib:active{transform:scale(.88)}
+.t3ui .ib[aria-pressed=true]{background:linear-gradient(150deg,#fff3cf,var(--gold));color:var(--goldink)}
+.t3hint{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;text-align:center;font-size:11.5px;line-height:1.4;pointer-events:none;animation:hintout 6s forwards}
+.t3hint{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+@keyframes hintout{0%,75%{opacity:.95}100%{opacity:0}}
+@media (max-height:700px) and (orientation:portrait){.stage.s3d{height:clamp(240px,calc(100vh - 330px),420px)}.stage.s3d.lk{height:clamp(220px,calc(100vh - 420px),380px)}}
+@media (min-width:760px){.stage.s3d{height:clamp(360px,calc(100vh - 390px),620px)}.stage.s3d.lk{height:clamp(340px,calc(100vh - 480px),580px)}}
+@media (max-height:540px) and (orientation:landscape){.stage.s3d,.stage.s3d.lk{height:max(220px,calc(100vh - 110px))}}
+
+/* ---------- 定制工作台 ---------- */
+body.studio .top,body.studio .navcap,body.studio #stars,body.studio #snow{display:none}
+body.studio .wrap{padding:0;max-width:none}
+.studio{position:fixed;inset:0;z-index:12;--ph:46vh;animation:none!important}
+.sview{position:absolute;left:0;right:0;top:0;bottom:calc(var(--ph) - 28px);background:radial-gradient(ellipse at 50% 0%,var(--sky1),var(--sky3))}
+body.maint .sview{top:0}
+.sload{padding:38vh 24px 0;line-height:1.9}
+.spanel{position:absolute;left:0;right:0;bottom:0;height:var(--ph);display:flex;flex-direction:column;border-radius:28px 28px 0 0;color:var(--cream);z-index:2;
+  background:linear-gradient(160deg,rgba(28,40,64,.72),rgba(10,16,30,.82));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:1px solid rgba(255,255,255,.22);border-bottom:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 -12px 40px rgba(0,0,0,.4);
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);transition:height .35s var(--spring)}
+.spanel::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(175deg,rgba(255,255,255,.12),transparent 30%)}
+.spanel.drag{transition:none}
+.sgrab{flex:none;height:22px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.sgrab i{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.5)}
+.shead{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px 8px 18px;touch-action:none;font-size:16px}
+.shead .sp{flex:1}
+.sbtn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer;transition:transform .3s var(--spring)}
+.sbtn:active{transform:scale(.88)}
+.stabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;border:0;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;color:rgba(255,255,255,.8);background:rgba(255,255,255,.08);cursor:pointer;white-space:nowrap}
+.stabs button.on{color:var(--goldink);background:linear-gradient(150deg,#fff3cf,var(--gold));box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.25)}
+.sbody{flex:1;min-height:0;overflow:auto;padding:0 18px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sfoot{flex:none;display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)}
+.sfoot .btn{flex:1;min-width:0;white-space:nowrap}
+.sfoot .btn.ghost{flex:.8}
+.ctl{margin-top:14px}
+.ctl .lb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:700;opacity:.92;margin-bottom:8px}
+.ctl .lb b{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+.ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+.ctl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,.18))}
+.ctl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.3)}
+.ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4),inset 0 -2px 3px rgba(0,0,0,.08);border:0}
+.ctl input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.opt{display:flex;flex-wrap:wrap;gap:7px}
+.opt button{border:1.5px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;color:var(--cream);background:rgba(255,255,255,.08);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .3s var(--spring)}
+.opt button:active{transform:scale(.92)}
+.opt button.on{border-color:var(--gold);background:rgba(255,255,255,.2);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.pd{display:inline-block;width:22px;height:12px;border-radius:6px}
+.sw{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.sw button{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.4);cursor:pointer;box-shadow:inset 0 -3px 6px rgba(0,0,0,.2);transition:transform .3s var(--spring)}
+.sw button.on{outline:3px solid var(--gold);outline-offset:2px;transform:scale(1.08)}
+.sw .pick{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 11px 5px 5px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+.sw .pick input{width:24px;height:24px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer}
+.sw .pick input::-webkit-color-swatch-wrapper{padding:0}.sw .pick input::-webkit-color-swatch{border:1px solid rgba(255,255,255,.6);border-radius:50%}
+.sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}
+.pcards button{border:1.5px solid rgba(255,255,255,.18);border-radius:18px;padding:8px 6px;color:var(--cream);background:rgba(255,255,255,.08);font-size:13px;font-weight:700;cursor:pointer;transition:transform .3s var(--spring)}
+.pcards button i{display:block;height:44px;border-radius:12px;margin-bottom:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.pcards button:active{transform:scale(.94)}
+.stip{font-size:12px;opacity:.65;line-height:1.7;margin-top:16px}
+@media (min-width:900px),(orientation:landscape) and (max-height:540px){
+  .spanel{left:auto;top:12px;right:12px;bottom:12px;width:min(410px,46vw);height:auto!important;border-radius:28px;border-bottom:1px solid rgba(255,255,255,.22);padding-top:12px}
+  .sview{bottom:0!important;right:calc(min(410px,46vw) + 12px)}
+  .sgrab{display:none}}
+@media (orientation:landscape) and (max-height:540px){.spanel{top:8px;bottom:8px;padding-top:6px}.ctl{margin-top:10px}.sfoot{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -443,6 +524,31 @@ function renderNav(){
   $('#nav').innerHTML=items.map(([h,i,t])=>`<a href="${h}" class="${(cur===h||(h==='#/'&&cur===''))?'on':''}" ${cur===h?'aria-current="page"':''}><i>${i}</i>${t}</a>`).join('');
 }
 
+// ---------- 3D 树（Three.js 本地加载；不支持 WebGL / 加载失败时自动用 2D 树）----------
+let T3=null, T3M=null, T3P=null, GLOK=null;
+function has3D(){
+  if(localStorage.getItem('xt_q')==='2d')return false;
+  if(GLOK===null){try{const c=document.createElement('canvas');const g=window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl'));GLOK=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext();}catch{GLOK=false;}}
+  return GLOK;
+}
+function load3D(){ if(!has3D())return Promise.resolve(null); return T3P||(T3P=import('./js/tree3d.js').then(m=>T3M=m).catch(e=>{console.warn('3D 加载失败，使用 2D 树',e);T3P=null;GLOK=false;return null;})); }
+function drop3D(){ const t=T3;T3=null;try{t?.dispose();}catch{} }
+function tint2D(stage,d){ if(!stage||!d||!d.color)return; stage.style.setProperty('--t1',d.color.grad?d.color.needle2:d.color.needle); stage.style.setProperty('--t2',d.color.needle); stage.style.setProperty('--trunk',d.color.trunk); }
+async function mount3D(stage,{cfg,messages,onPick,owner,code}){
+  const m=await load3D(); if(!m||!stage||!stage.isConnected)return null;
+  const box=document.createElement('div');box.className='t3';stage.prepend(box);
+  let inst;
+  try{ inst=await m.create(box,{cfg,messages,onPick,onFail:()=>{if(T3===inst)drop3D();stage.classList.remove('s3d');box.remove();stage.querySelector('.t3ui')?.remove();}}); }
+  catch(e){ console.warn('3D 初始化失败，使用 2D 树',e); box.remove(); return null; }
+  if(!stage.isConnected){ inst.dispose(); return null; }
+  drop3D(); T3=inst; T3.code=code||''; stage.classList.add('s3d');
+  const spinBtn=T3.reduced?'':`<button class="ib" id="t3spin" aria-pressed="${T3.autoRotate()}" aria-label="自动旋转" title="自动旋转"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>`;
+  stage.insertAdjacentHTML('beforeend',`<div class="t3ui">${owner?'<a class="ib" href="#/studio" aria-label="定制我的 3D 树" title="定制我的树">🎨</a>':''}${spinBtn}<button class="ib" id="t3home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button></div><div class="t3hint">拖动旋转 · 双指缩放 · 双击复位${(messages||[]).length?' · 点挂件看祝福':''}</div>`);
+  const sb=stage.querySelector('#t3spin'); if(sb)sb.onclick=()=>{const on=!T3.autoRotate();T3.setAutoRotate(on);sb.setAttribute('aria-pressed',on);toast(on?'自动旋转：开':'自动旋转：关');};
+  stage.querySelector('#t3home').onclick=()=>T3?.reset();
+  return T3;
+}
+
 // ---------- 树 SVG ----------
 const TIERS=['M200 270 L345 430 Q200 445 55 430 Z','M200 190 L320 340 Q200 356 80 340 Z','M200 120 L292 255 Q200 270 108 255 Z','M200 62 L262 175 Q200 188 138 175 Z'];
 const SNOWCAP=['M62 428 Q200 448 338 428','M86 338 Q200 358 314 338','M113 253 Q200 272 287 253','M142 174 Q200 190 258 174'];
@@ -544,8 +650,10 @@ async function viewTree(code){
     ${TREE.wallPrivate&&!TREE.isOwner?'<p class="sub">🔒 树主设置了留言墙私密，祝福只有 TA 能看到</p>':''}
     <div class="bar" id="bar">${TREE.isOwner?`<button class="btn ghost" id="sh">📤 邀请好友</button><a class="btn primary" href="#/send">🎁 去给朋友挂祝福</a>`:`<button class="btn ghost" id="sh">📤 分享</button><button class="btn primary" id="add" data-w>🎁 挂一个祝福</button>`}</div>
     <p class="foot">绿点 = 你挂的祝福 · 请友善发言，违规内容树主可删除</p>
-    ${TREE.isOwner?`<div class="grid2"><a href="#" class="glass fcard" id="mkimg"><span class="ic">🖼</span><span class="tx"><b>生成分享图</b><small>一张带树号和二维码的精美海报，发朋友圈</small></span><span class="go">›</span></a>${fbCard()}</div>`:fbCard()}`;
+    ${TREE.isOwner?`<div class="grid2"><a href="#/studio" class="glass fcard" id="mkdeco"><span class="ic">🎨</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，实时预览</small></span><span class="go">›</span></a><a href="#" class="glass fcard" id="mkimg"><span class="ic">🖼</span><span class="tx"><b>生成分享图</b><small>一张带树号和二维码的精美海报，发朋友圈</small></span><span class="go">›</span></a>${fbCard()}</div>`:fbCard()}`;
   bindOrns(); if($('#all'))$('#all').onclick=e=>{e.preventDefault();showAll();};
+  tint2D($('#stage'),TREE.deco);
+  mount3D($('#stage'),{cfg:TREE.deco,messages:TREE.messages,onPick:showMsg,owner:TREE.isOwner,code:TREE.code});
   $('#tc').onclick=()=>copy(TREE.code,'树号已复制');
   if($('#mkimg'))$('#mkimg').onclick=e=>{e.preventDefault();showTreeImage(TREE.code);};
   renderCd();
@@ -555,10 +663,10 @@ async function viewTree(code){
 }
 async function refresh(){
   if(document.hidden||!TREE)return;
-  try{const d=await api('/tree/'+TREE.code);const fresh=d.messages.filter(m=>!seen.has(m.id));TREE=d;fresh.forEach(m=>{seen.add(m.id);addOrn(m);});}catch{}
+  try{const d=await api('/tree/'+TREE.code);const fresh=d.messages.filter(m=>!seen.has(m.id));const dc=JSON.stringify(d.deco)!==JSON.stringify(TREE.deco);TREE=d;fresh.forEach(m=>{seen.add(m.id);addOrn(m);});if(dc){T3?.setConfig(d.deco);tint2D($('#stage'),d.deco);}}catch{}
 }
 function bindOrns(){$$('.orn').forEach(o=>{o.onclick=()=>showMsg(o.dataset.id);o.onkeydown=e=>{if(e.key==='Enter')showMsg(o.dataset.id);};});}
-function addOrn(m){const st=$('#stage');if(!st)return;st.querySelector('.empty')?.remove();st.insertAdjacentHTML('beforeend',ornHTML(m,true));bindOrns();$('#cnt').textContent=TREE.messages.length;}
+function addOrn(m){const st=$('#stage');if(!st)return;st.querySelector('.empty')?.remove();st.insertAdjacentHTML('beforeend',ornHTML(m,true));bindOrns();$('#cnt').textContent=TREE.messages.length;if(T3&&T3.code===TREE.code)T3.addMessage(m);}
 function msgCard(m){
   return `<div class="card"><div class="big">${m.sticker||ornIcon(m.orn,44)}</div>
     <div class="txt">${esc(m.text)}</div>
@@ -597,7 +705,7 @@ function showAll(){
 }
 async function del(id){
   if(!confirm('确定删除这条祝福吗？'))return;
-  try{await api('/msg/'+id,{method:'DELETE'});TREE.messages=TREE.messages.filter(m=>m.id!==id);closeSheet();document.querySelector(`.orn[data-id="${id}"]`)?.remove();if($('#cnt'))$('#cnt').textContent=TREE.messages.length;toast('已删除');}
+  try{await api('/msg/'+id,{method:'DELETE'});TREE.messages=TREE.messages.filter(m=>m.id!==id);closeSheet();document.querySelector(`.orn[data-id="${id}"]`)?.remove();T3?.removeMessage(id);if($('#cnt'))$('#cnt').textContent=TREE.messages.length;toast('已删除');}
   catch(e){toast(e.message);}
 }
 function showAdd(){
@@ -715,7 +823,11 @@ async function makeTreeImage(t){
   x.fillStyle='rgba(255,255,255,.72)';x.font=font(600,32);x.fillText('🎄 圣诞树留言墙',IW/2,110);
   const nm=t.name||'圣诞树';x.fillStyle='#fff';const fs=fitFont(x,nm,800,92,44,IW-140);x.shadowColor='rgba(255,215,120,.5)';x.shadowBlur=30;x.fillText(nm,IW/2,110+fs+28);x.shadowBlur=0;
   const by=`主人 ${t.ownerNick||''} · 已收到 ${t.count} 个祝福`;x.fillStyle=cssv('--gold')||'#f7cd5d';fitFont(x,by,700,38,22,IW-140);x.fillText(by,IW/2,110+fs+96);
-  drawTree(x,IW/2-1.46*200,318,1.46,t.messages);
+  if(t.shot){ // 3D 视角截图放进圆角玻璃框
+    const X=90,Y=318,W=900,H=770;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=50;x.shadowOffsetY=16;rr(x,X,Y,W,H,48);x.fillStyle='#0b1526';x.fill();x.restore();
+    x.save();rr(x,X,Y,W,H,48);x.clip();x.drawImage(t.shot,X,Y,W,H);const sg=x.createLinearGradient(0,Y,0,Y+H);sg.addColorStop(0,'rgba(255,255,255,.12)');sg.addColorStop(.3,'rgba(255,255,255,0)');x.fillStyle=sg;x.fillRect(X,Y,W,H);x.restore();
+    x.save();rr(x,X,Y,W,H,48);x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.45)';x.stroke();x.restore();
+  } else drawTree(x,IW/2-1.46*200,318,1.46,t.messages);
   x.fillStyle='rgba(255,255,255,.88)';x.textAlign='center';const sl='来给我挂一个祝福吧 · 平安夜 20:00 一起拆开 🎁';fitFont(x,sl,600,34,20,IW-120);x.fillText(sl,IW/2,1118);
   footer(x,t.code,'扫码或输入树号来挂祝福');
   return c;
@@ -740,22 +852,37 @@ async function makeMsgImage(m,t){
   footer(x,t.code,'也来给 TA 挂一个祝福吧');
   return c;
 }
-async function showImage(make,fname,title){
-  sheet(`<h3>${title}</h3><p style="font-size:13px;color:#7a5c44;margin-bottom:8px">手机上<b>长按图片</b>即可保存或发送给朋友</p><div id="imgbox"><div class="shot" style="display:flex;align-items:center;justify-content:center;color:#fff">正在生成…</div></div>
+async function showImage(make,fname,title,modes){
+  let mode=modes?modes[0][0]:'';
+  sheet(`<h3>${title}</h3>${modes?`<div class="seg" id="imode" style="margin:6px 0 10px">${modes.map(([k,l,s])=>`<span data-v="${k}" class="${k===mode?'on':''}">${l}<small>${s}</small></span>`).join('')}</div>`:''}<p style="font-size:13px;color:#7a5c44;margin-bottom:8px">手机上<b>长按图片</b>即可保存或发送给朋友</p><div id="imgbox"><div class="shot" style="display:flex;align-items:center;justify-content:center;color:#fff">正在生成…</div></div>
     <div class="row"><a class="btn soft" id="dl" download="${fname}">⬇️ 保存图片</a><button class="btn primary" id="sf">📤 分享图片</button></div><p class="err" id="er"></p>
     <div class="row" style="margin-top:10px"><button class="btn gold" id="ok">完成</button></div>`);
   $('#ok').onclick=closeSheet;
-  let c;try{c=await make();}catch(e){return fail('#er','生成失败：'+(e.message||e));}
-  window._lastShot=c;
-  const url=c.toDataURL('image/jpeg',.92);$('#imgbox').innerHTML=`<img class="shot" id="shot" alt="${esc(title)}" src="${url}">`;$('#dl').href=url;
+  let c;
+  const gen=async()=>{clearErr('#er');$('#imgbox').innerHTML='<div class="shot" style="display:flex;align-items:center;justify-content:center;color:#fff">正在生成…</div>';
+    try{c=await make(mode);}catch(e){return fail('#er','生成失败：'+(e.message||e));}
+    window._lastShot=c;
+    const url=c.toDataURL('image/jpeg',.92);$('#imgbox').innerHTML=`<img class="shot" id="shot" alt="${esc(title)}" src="${url}">`;$('#dl').href=url;};
+  if($('#imode'))$('#imode').onclick=e=>{const t=e.target.closest('[data-v]');if(!t||t.dataset.v===mode)return;mode=t.dataset.v;$$('#imode span').forEach(x=>x.classList.toggle('on',x===t));gen();};
+  await gen();
   $('#sf').onclick=async()=>{
+    if(!c)return;
     try{const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const f=new File([blob],fname,{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'圣诞树留言墙'});}
       else{toast('当前浏览器不支持直接分享，请长按图片保存后发送');}}catch(e){if(e&&e.name!=='AbortError')toast('分享没有成功，可以长按图片保存');}
   };
 }
 async function treeInfo(code){if(TREE&&TREE.code===code)return TREE;return await api('/tree/'+code);}
-function showTreeImage(code){showImage(async()=>{const t=await treeInfo(code);return makeTreeImage({code:t.code,name:t.name,ownerNick:t.ownerNick,count:t.messages.length,messages:t.messages});},`xmas-tree-${code}.jpg`,'🖼 我的圣诞树分享图');}
+async function tree3DShot(t){ // 当前 3D 视角；页面上没有这棵树的 3D 时离屏渲染一张
+  if(T3&&T3.code===t.code)return T3.snapshot(900,770);
+  const m=await load3D();if(!m)return null;
+  return await m.snapshotOffscreen(t.deco,t.messages,900,770);
+}
+function showTreeImage(code){
+  const modes=has3D()?[['3d','🎄 3D 视角',T3&&T3.code===code?'用当前转到的角度':'定制后的 3D 树'],['2d','🖌 插画','经典平面插画']]:null;
+  showImage(async mode=>{const t=await treeInfo(code);let shot=null;
+    if(mode==='3d'){try{shot=await tree3DShot(t);}catch(e){console.warn(e);} if(!shot)toast('3D 截图没成功，先用插画版');}
+    return makeTreeImage({code:t.code,name:t.name,ownerNick:t.ownerNick,count:t.messages.length,messages:t.messages,shot});},`xmas-tree-${code}.jpg`,'🖼 我的圣诞树分享图',modes);}
 function showMsgImage(m){if(m.priv||m.locked)return toast('悄悄话不能生成分享卡片');const t=TREE;showImage(()=>makeMsgImage(m,t),`xmas-wish-${m.id}.jpg`,'🖼 祝福卡片');}
 
 // ---------- 反馈信箱 ----------
@@ -800,7 +927,8 @@ async function viewMe(){
     <div class="switch"><div>留言墙私密<small>打开后所有祝福只有我能看，来访者只看到装饰</small></div><button class="tg ${ME.wallPrivate?'on':''}" id="t2" data-w role="switch" aria-checked="${!!ME.wallPrivate}" aria-label="留言墙私密"></button></div>
     <div class="row"><button class="btn ghost" id="sh">📤 邀请好友</button><button class="btn ghost" id="im">🖼 分享图</button></div>
   </div>
-  <div class="panel"><h3>🎨 主题</h3>${themePicker()}</div>
+  <a href="#/studio" class="glass fcard"><span class="ic">🌲</span><span class="tx"><b>定制我的 3D 树</b><small>树形、颜色、灯光、挂件、树顶、场景，朋友打开就能看到</small></span><span class="go">›</span></a>
+  <div class="panel"><h3>🎨 界面主题</h3>${themePicker()}</div>
   <div class="panel"><h3>🔒 隐私与账号</h3>
     <p class="note" style="margin-top:0">· 密码只以加密形式保存，任何人（包括开发者）都看不到明文<br>· 不收集手机号、微信、IP 和位置<br>· 「仅TA可见」的祝福只有树主能读到；匿名祝福连树主也不知道作者<br>· 你随时可以撤回自己送出的祝福，或删除自己树上的任何祝福</p>
     <div class="row"><button class="btn ghost" id="lo">退出登录</button><button class="btn ghost" id="dz" data-w style="color:#ffb3b3">注销账号</button></div>
@@ -824,6 +952,130 @@ async function viewMe(){
   };
 }
 
+// ---------- 定制工作台（树主专属，实时 3D 预览）----------
+let STUDIO=null;
+const SW={
+  needle:['#164a2c','#2f7d4a','#0f3b2e','#5a8f3c','#9fd0e6','#ffffff','#f2d47e','#b8892d','#f08cba','#ffe0ee','#3f7fd8','#12d6ff','#7c4dff','#ff2bd6','#b4232a'],
+  trunk:['#6b4226','#3d2414','#8b5a2b','#7d8896','#b97a8a','#2a2f3a','#e8e0d0'],
+  snow:['#f4f8ff','#ffffff','#dff4ff','#fff4fa','#fff6dc','#9ffcff'],
+  light:['#ffd27a','#fff4e0','#ff4d4d','#ffd84d','#4dd2ff','#7dff7a','#ff7ae0','#b388ff','#00f0ff','#ff2bd6'],
+  top:['#ffd34d','#fff4c2','#dff4ff','#ff6fae','#e5484d','#00f0ff','#d0d4dc','#b388ff'],
+  bg:['#16233a','#070616','#3a1c3e','#0f2a1c','#2a1a10','#101418','#1b2a4a','#3b0d1a'],
+  orn:['#e5484d','#f5c451','#4aa8ff','#ffffff','#41d18a','#c86bff','#ff8fb1','#b8860b'],
+};
+const ST_TABS=[['theme','✨ 主题'],['shape','🌲 树形'],['color','🎨 颜色'],['light','💡 灯光'],['orn','🔴 挂件'],['top','⭐ 树顶'],['scene','🌌 场景']];
+const pct=v=>Math.round(v*100)+'%', times=v=>'×'+(+v).toFixed(2);
+function stControls(tab,c){
+  const L=c.light,O=c.orn,S=c.scene;
+  switch(tab){
+    case 'shape':return [['seg','形状预设','_shape',Object.entries(T3M.SHAPES).map(([k,v])=>[k,v.name])],
+      ['range','高度','shape.height',.6,1.6,.01,times],['range','宽度 / 胖瘦','shape.width',.5,1.6,.01,times],['range','层数','shape.tiers',3,9,1,v=>v+' 层'],
+      ['range','尖锐度','shape.sharp',0,1,.01,pct],['range','针叶密度','shape.density',.2,1,.01,pct],['range','树干粗细','shape.trunkW',.5,2,.01,times],['range','树干高度','shape.trunkH',.5,2,.01,times],['range','积雪多少','shape.snow',0,1,.01,pct]];
+    case 'color':return [['color','针叶颜色','color.needle',SW.needle],['toggle','渐变（从下到上过渡到第二种颜色）','color.grad'],...(c.color.grad?[['color','渐变到','color.needle2',SW.needle]]:[]),
+      ['color','树干颜色','color.trunk',SW.trunk],['color','积雪颜色','color.snow',SW.snow]];
+    case 'light':return [['toggle','灯串','light.on'],...(L.on?[['seg','颜色模式','light.mode',[['warm','暖白'],['multi','彩色'],['mono','单色自选'],['grad','渐变']]],
+      ...(L.mode==='mono'||L.mode==='grad'?[['color',L.mode==='grad'?'起始颜色':'灯光颜色','light.c1',SW.light]]:[]),...(L.mode==='grad'?[['color','结束颜色','light.c2',SW.light]]:[]),
+      ['range','亮度','light.bright',0,2,.01,pct],['seg','闪烁模式','light.blink',[['steady','常亮'],['breath','呼吸'],['twinkle','闪烁'],['chase','追逐'],['random','随机']]],['range','灯串密度','light.density',.2,1,.01,pct]]:[])];
+    case 'orn':return [['multi','挂件类型（可多选）','orn.types',[['ball','🔴 彩球'],['star','⭐ 星星'],['candy','🍬 糖果杖'],['snowflake','❄️ 雪花'],['bell','🔔 铃铛'],['gift','🎁 礼物盒']]],
+      ['seg','配色方案','orn.palette',[['classic','经典'],['ice','冰雪'],['pink','粉色'],['gold','金色'],['neon','霓虹'],['rainbow','彩虹'],['custom','自选两色']],'pal'],
+      ...(O.palette==='custom'?[['color','颜色一','orn.c1',SW.orn],['color','颜色二','orn.c2',SW.orn]]:[]),
+      ['seg','材质','orn.mat',[['gloss','亮面'],['matte','哑光'],['metal','金属'],['glass','玻璃']]],['range','密度','orn.density',0,1,.01,pct],['range','尺寸','orn.size',.5,1.6,.01,times]];
+    case 'top':return [['seg','树顶装饰','top.type',[['star','⭐ 星星'],['snowflake','❄️ 雪花'],['halo','😇 天使光环'],['bow','🎀 蝴蝶结'],['moon','🌙 月亮'],['none','无']]],
+      ...(c.top.type!=='none'?[['color','颜色','top.color',SW.top],['range','发光强度','top.glow',0,2,.01,pct]]:[])];
+    case 'scene':return [['seg','背景','scene.bg',[['night','🌃 夜空'],['aurora','🌌 极光'],['forest','🌲 雪林'],['fireplace','🔥 暖屋壁炉'],['solid','🎨 纯色']]],
+      ...(S.bg==='solid'?[['color','背景颜色','scene.bgColor',SW.bg]]:[]),['range','雪量','scene.snow',0,1,.01,pct],['range','地上的礼物','scene.gifts',0,12,1,v=>v+' 个'],
+      ['seg','礼物配色','scene.giftPalette',[['classic','经典'],['ice','冰雪'],['pink','粉色'],['gold','金色'],['neon','霓虹'],['rainbow','彩虹']],'pal'],
+      ['range','初始水平角度','scene.yaw',-180,180,1,v=>v+'°'],['range','初始俯仰角度','scene.pitch',-10,40,1,v=>v+'°'],['range','初始远近','scene.zoom',.7,1.4,.01,times],
+      ['btn','📷 用当前视角作为初始角度','camnow'],['range','自动旋转速度（0 = 不转）','scene.spin',0,2,.01,v=>v<=0?'不转':times(v)]];
+  }
+  return [];
+}
+const getP=(c,p)=>p.split('.').reduce((o,k)=>o?.[k],c);
+function setP(c,p,v){const [g,k]=p.split('.');c[g][k]=v;}
+function palDot(k){const a=T3M.PALETTES[k];return a?`<i class="pd" style="background:linear-gradient(90deg,${a.join(',')})"></i>`:'';}
+function stHTML(tab,c){
+  if(tab==='theme') return `<div class="ctl"><div class="lb">一键主题</div><div class="pcards">${Object.entries(T3M.THEMES).map(([k,v])=>{const t=v.cfg;return `<button data-theme="${k}"><i style="background:linear-gradient(160deg,${t.color.needle2},${t.color.needle} 55%,${t.top.color})"></i>${v.name}</button>`;}).join('')}</div></div>
+    <div class="ctl"><div class="lb">快捷</div><div class="opt"><button data-act="rand">🎲 一键随机</button><button data-act="def">↺ 恢复默认</button><button data-act="undo">↶ 回到已保存</button></div></div>
+    <p class="stip">每个改动都会实时出现在上面的 3D 树上，点「保存到我的树」后，所有朋友打开你的树都能看到。</p>`;
+  return stControls(tab,c).map(([k,lb,p,a,b,st,f])=>{
+    if(k==='range'){const v=getP(c,p);return `<div class="ctl"><label class="lb" for="r_${p}"><span>${lb}</span><b data-v="${p}">${f(v)}</b></label><input type="range" id="r_${p}" data-p="${p}" min="${a}" max="${b}" step="${st}" value="${v}"></div>`;}
+    if(k==='seg'){const v=p==='_shape'?c.shape.style:getP(c,p);return `<div class="ctl"><div class="lb">${lb}</div><div class="opt" data-p="${p}">${a.map(([o,l])=>`<button data-o="${o}" class="${v===o?'on':''}">${b==='pal'?palDot(o):''}${l}</button>`).join('')}</div></div>`;}
+    if(k==='multi'){const v=getP(c,p);return `<div class="ctl"><div class="lb">${lb}</div><div class="opt" data-m="${p}">${a.map(([o,l])=>`<button data-o="${o}" class="${v.includes(o)?'on':''}" aria-pressed="${v.includes(o)}">${l}</button>`).join('')}</div></div>`;}
+    if(k==='toggle'){const v=getP(c,p);return `<div class="ctl sw2"><span>${lb}</span><button class="tg ${v?'on':''}" data-t="${p}" role="switch" aria-checked="${v}" aria-label="${lb}"></button></div>`;}
+    if(k==='color'){const v=getP(c,p);return `<div class="ctl"><div class="lb"><span>${lb}</span><b>${v}</b></div><div class="sw" data-c="${p}">${a.map(o=>`<button data-o="${o}" class="${o===v?'on':''}" style="background:${o}" aria-label="${o}"></button>`).join('')}<label class="pick" title="自选颜色"><input type="color" data-ci="${p}" value="${v}" aria-label="${lb} 自选">自选</label></div></div>`;}
+    if(k==='btn')return `<div class="ctl"><div class="opt"><button data-act="${p}">${lb}</button></div></div>`;
+    return '';
+  }).join('');
+}
+async function viewStudio(){
+  document.body.classList.add('studio');
+  app.innerHTML=`<div class="studio" id="studio"><div class="sview" id="sview"><p class="sub sload">3D 工作台加载中…</p></div>
+    <section class="spanel" id="spanel" aria-label="定制工作台">
+      <div class="sgrab" id="sgrab" aria-hidden="true"><i></i></div>
+      <div class="shead" id="shead"><b>🎨 定制工作台</b><span class="sp"></span><button class="sbtn" data-act="rand" aria-label="一键随机">🎲</button><button class="sbtn" data-act="def" aria-label="恢复默认">↺</button></div>
+      <div class="stabs" id="stabs" role="tablist">${ST_TABS.map(([k,l],i)=>`<button role="tab" data-tab="${k}" class="${i?'':'on'}">${l}</button>`).join('')}</div>
+      <div class="sbody" id="sbody"></div>
+      <div class="sfoot"><button class="btn ghost sm" id="sx">← 返回我的树</button><button class="btn primary sm" id="ssave" data-w>💾 保存到我的树</button></div>
+    </section></div>`;
+  $('#sx').onclick=()=>{location.hash='#/';};
+  const m=await load3D();
+  let t;try{t=await api('/tree/'+ME.tree);}catch(e){$('#sview').innerHTML=`<p class="sub sload">${esc(e.message)}</p>`;return;}
+  if(!document.body.classList.contains('studio'))return;
+  if(!m){$('#sview').innerHTML=`<p class="sub sload">这台设备的浏览器不支持 3D（WebGL），没法打开定制工作台。<br>换一个浏览器或手机试试，你的树会继续用 2D 版显示。</p>`;$('#spanel').hidden=true;return;}
+  TREE=t;
+  const st={cfg:m.normalize(t.deco),tab:'theme',saved:''};st.saved=JSON.stringify(st.cfg);
+  STUDIO={dirty:()=>JSON.stringify(st.cfg)!==st.saved};
+  $('#sview').innerHTML='';
+  let inst;try{inst=await m.create($('#sview'),{cfg:st.cfg,messages:t.messages,onPick:id=>showMsg(id)});}catch(e){$('#sview').innerHTML=`<p class="sub sload">3D 初始化失败：${esc(e.message||e)}</p>`;return;}
+  if(!document.body.classList.contains('studio')){inst.dispose();return;}
+  drop3D();T3=inst;T3.code=t.code;
+  let tm=0;const apply=(now)=>{clearTimeout(tm);tm=setTimeout(()=>T3?.setConfig(st.cfg),now?0:70);};
+  const body=$('#sbody');
+  const draw=()=>{body.innerHTML=stHTML(st.tab,st.cfg);$$('#stabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===st.tab);b.setAttribute('aria-selected',b.dataset.tab===st.tab);});};
+  draw();
+  $('#stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;draw();body.scrollTop=0;b.scrollIntoView({inline:'nearest',block:'nearest'});};
+  const act=k=>{
+    if(k==='rand'){st.cfg=m.randomize();toast('🎲 随机了一棵新树');}
+    else if(k==='def'){st.cfg=m.normalize(m.DEFAULT);toast('已恢复默认');}
+    else if(k==='undo'){st.cfg=JSON.parse(st.saved);toast('已回到上次保存');}
+    else if(k==='camnow'){const v=T3.view();Object.assign(st.cfg.scene,v);toast('已记住当前视角');}
+    draw();apply(true);
+  };
+  $('#shead').onclick=e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act);};
+  body.oninput=e=>{const r=e.target;
+    if(r.dataset.p){const [lo,hi]=[+r.min,+r.max];let v=+r.value;v=Math.min(hi,Math.max(lo,v));if(+r.step>=1)v=Math.round(v);else v=Math.round(v*100)/100;setP(st.cfg,r.dataset.p,v);
+      const f=stControls(st.tab,st.cfg).find(x=>x[2]===r.dataset.p);const lab=body.querySelector(`b[data-v="${r.dataset.p}"]`);if(lab&&f)lab.textContent=f[6](v);apply();}
+    if(r.dataset.ci){setP(st.cfg,r.dataset.ci,r.value.toLowerCase());apply();const box=r.closest('.ctl');box.querySelector('.lb b').textContent=r.value.toLowerCase();box.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x.dataset.o===r.value.toLowerCase()));}
+  };
+  body.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.theme){st.cfg=m.normalize(m.THEMES[b.dataset.theme].cfg);toast('主题：'+m.THEMES[b.dataset.theme].name);draw();return apply(true);}
+    if(b.dataset.act)return act(b.dataset.act);
+    const seg=b.closest('[data-p]'),mul=b.closest('[data-m]'),sw=b.closest('[data-c]');
+    if(b.dataset.t){setP(st.cfg,b.dataset.t,!getP(st.cfg,b.dataset.t));draw();return apply(true);}
+    if(seg&&b.dataset.o){if(seg.dataset.p==='_shape')Object.assign(st.cfg.shape,m.SHAPES[b.dataset.o].s);else setP(st.cfg,seg.dataset.p,b.dataset.o);draw();return apply(true);}
+    if(mul&&b.dataset.o){const a=getP(st.cfg,mul.dataset.m),o=b.dataset.o;const n=a.includes(o)?a.filter(x=>x!==o):[...a,o];if(!n.length)return toast('至少保留一种挂件');setP(st.cfg,mul.dataset.m,m.SCHEMA.orn.types[1].filter(x=>n.includes(x)));draw();return apply(true);}
+    if(sw&&b.dataset.o){setP(st.cfg,sw.dataset.c,b.dataset.o);draw();return apply(true);}
+  };
+  $('#ssave').onclick=async()=>{const b=$('#ssave');b.disabled=true;b.textContent='保存中…';
+    try{const d=await api('/me/deco',{method:'POST',body:JSON.stringify({deco:m.normalize(st.cfg)})});st.cfg=m.normalize(d.deco);st.saved=JSON.stringify(st.cfg);toast('已保存 ✨ 朋友打开你的树就能看到');}
+    catch(e){toast(e.message);}finally{b.disabled=false;b.textContent='💾 保存到我的树';}};
+  // 手机：底部玻璃面板可拖动（三档吸附），树始终在面板上方完整可见
+  const studio=$('#studio'),grab=[$('#sgrab'),$('#shead')];let drag=null;
+  const side=()=>matchMedia('(min-width:900px),(orientation:landscape) and (max-height:540px)').matches;
+  const setPh=px=>studio.style.setProperty('--ph',Math.round(px)+'px');
+  setPh(innerHeight*.46);
+  const sp=$('#spanel');
+  grab.forEach(g=>{
+    g.addEventListener('pointerdown',e=>{if(side()||e.target.closest('button'))return;drag={y:e.clientY,h:sp.offsetHeight,cur:sp.offsetHeight};sp.classList.add('drag');try{g.setPointerCapture(e.pointerId);}catch{}});
+    g.addEventListener('pointermove',e=>{if(!drag)return;drag.cur=Math.min(innerHeight*.9,Math.max(150,drag.h+drag.y-e.clientY));setPh(drag.cur);});
+    const end=()=>{if(!drag)return;const h=drag.cur;drag=null;sp.classList.remove('drag');const snaps=[.3,.5,.82].map(k=>k*innerHeight);setPh(snaps.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a));};
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  });
+  $('#sgrab').ondblclick=()=>setPh($('#spanel').offsetHeight<innerHeight*.6?innerHeight*.82:innerHeight*.3);
+}
+addEventListener('beforeunload',e=>{if(STUDIO&&STUDIO.dirty()){e.preventDefault();e.returnValue='';}});
+
 // ---------- 首页 ----------
 function viewLanding(){
   app.innerHTML=`<h1 style="margin-top:4px">在圣诞树上<br><span class="n">挂满朋友的祝福</span></h1>
@@ -834,11 +1086,13 @@ function viewLanding(){
   ${fbCard()}
   <p class="foot">可以选「所有人可见」或「仅 TA 可见」，也可以匿名<br>不要手机号 · 密码加密存储 · 随时注销</p>`;
   renderCd();
+  mount3D($('.stage'),{cfg:null,messages:[]});
 }
 
 // ---------- 路由 ----------
 function route(){
-  clearInterval(poll);$('#bar')?.remove();closeSheet();TREE=null;
+  if(STUDIO&&STUDIO.dirty()&&location.hash!=='#/studio'&&!confirm('定制还没保存，确定离开吗？')){history.replaceState(null,'','#/studio');return;}
+  clearInterval(poll);$('#bar')?.remove();closeSheet();TREE=null;drop3D();STUDIO=null;document.body.classList.remove('studio');
   const qt=new URLSearchParams(location.search).get('t'); if(qt&&/^[A-Za-z0-9]{6}$/.test(qt)&&!location.hash){history.replaceState(null,'',location.pathname+'#/t/'+qt.toUpperCase());}
   const h=location.hash||'#/', [path,qs]=h.slice(1).split('?'), next=new URLSearchParams(qs||'').get('next')||'';
   renderNav(); scrollTo(0,0);
@@ -849,6 +1103,7 @@ function route(){
   if(path==='/send') return viewSend();
   if(path==='/sent') return ME?viewSent():(location.hash='#/login?next='+encodeURIComponent('#/sent'));
   if(path==='/me') return ME?viewMe():(location.hash='#/login');
+  if(path==='/studio') return ME?viewStudio():(location.hash='#/login?next='+encodeURIComponent('#/studio'));
   if(ME) return viewTree(ME.tree);
   viewLanding();
 }

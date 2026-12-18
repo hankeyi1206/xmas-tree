@@ -14,6 +14,39 @@ const ORN = ['ball','star','bell','gift','candy','sock','heart','snow','deer','s
 const STICKERS = ['🎅','🤶','🦌','⛄','🎄','🎁','🔔','🌟','❄️','🍪','🥛','🧸','🐻‍❄️','🐧','🍰','🥂','💌','💝','🫶','🥰','😘','🤗','😆','🥹','😭','🤡','🙏','👻','🐱','🐶'];
 const REACTS = ['❤️','🥰','🥹','😂','🤗','🙏','🎁','🫶'];
 const SESSION_DAYS = 30;
+// 3D 树定制配置（与前端 js/tree3d.js 的 SCHEMA 同步）：n=数值[min,max] i=整数 b=布尔 c=#rrggbb e=枚举 s=枚举子集(非空)
+const DECO = {
+  shape: { style: ['e', ['classic', 'slim', 'round', 'spiral', 'lowpoly']], height: ['n', .6, 1.6], width: ['n', .5, 1.6], tiers: ['i', 3, 9], sharp: ['n', 0, 1], density: ['n', .2, 1], trunkW: ['n', .5, 2], trunkH: ['n', .5, 2], snow: ['n', 0, 1] },
+  color: { needle: ['c'], needle2: ['c'], grad: ['b'], trunk: ['c'], snow: ['c'] },
+  light: { on: ['b'], mode: ['e', ['warm', 'multi', 'mono', 'grad']], c1: ['c'], c2: ['c'], bright: ['n', 0, 2], blink: ['e', ['steady', 'breath', 'twinkle', 'chase', 'random']], density: ['n', .2, 1] },
+  orn: { palette: ['e', ['classic', 'ice', 'pink', 'gold', 'neon', 'rainbow', 'custom']], c1: ['c'], c2: ['c'], density: ['n', 0, 1], size: ['n', .5, 1.6], mat: ['e', ['gloss', 'matte', 'metal', 'glass']], types: ['s', ['ball', 'star', 'candy', 'snowflake', 'bell', 'gift']] },
+  top: { type: ['e', ['star', 'snowflake', 'halo', 'bow', 'moon', 'none']], color: ['c'], glow: ['n', 0, 2] },
+  scene: { bg: ['e', ['night', 'aurora', 'forest', 'fireplace', 'solid']], bgColor: ['c'], snow: ['n', 0, 1], gifts: ['i', 0, 12], giftPalette: ['e', ['classic', 'ice', 'pink', 'gold', 'neon', 'rainbow']], yaw: ['i', -180, 180], pitch: ['i', -10, 40], zoom: ['n', .7, 1.4], spin: ['n', 0, 2] },
+};
+// 严格校验：必须是完整对象、不能有多余字段、每个值类型和范围都对；返回规整后的对象或错误字符串
+function checkDeco(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return '配置格式不对';
+  if (JSON.stringify(d).length > 2000) return '配置太长了';
+  const keys = Object.keys(d).filter(k => k !== 'v');
+  if (d.v !== 1) return '配置版本不对';
+  if (keys.length !== Object.keys(DECO).length || keys.some(k => !DECO[k])) return '配置字段不对';
+  const out = { v: 1 };
+  for (const g in DECO) {
+    const o = d[g]; if (!o || typeof o !== 'object' || Array.isArray(o)) return '配置缺少 ' + g;
+    const ks = Object.keys(o); if (ks.length !== Object.keys(DECO[g]).length || ks.some(k => !DECO[g][k])) return '配置字段不对：' + g;
+    out[g] = {};
+    for (const k in DECO[g]) {
+      const v = o[k], [t, a, b] = DECO[g][k], bad = '配置取值不对：' + g + '.' + k;
+      if (t === 'n') { if (typeof v !== 'number' || !Number.isFinite(v) || v < a || v > b) return bad; out[g][k] = Math.round(v * 1000) / 1000; }
+      else if (t === 'i') { if (!Number.isInteger(v) || v < a || v > b) return bad; out[g][k] = v; }
+      else if (t === 'b') { if (typeof v !== 'boolean') return bad; out[g][k] = v; }
+      else if (t === 'c') { if (typeof v !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(v)) return bad; out[g][k] = v.toLowerCase(); }
+      else if (t === 'e') { if (!a.includes(v)) return bad; out[g][k] = v; }
+      else if (t === 's') { if (!Array.isArray(v) || !v.length || v.length > a.length || v.some(x => !a.includes(x)) || new Set(v).size !== v.length) return bad; out[g][k] = v.slice(); }
+    }
+  }
+  return out;
+}
 const MAX_MSGS = 500;
 
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -47,6 +80,7 @@ export class TreeDB extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY, uname TEXT, kind TEXT, text TEXT, contact TEXT, msg TEXT, ts INTEGER, done INTEGER DEFAULT 0, reply TEXT)`);
     try { this.sql.exec(`ALTER TABLE msgs ADD COLUMN react TEXT`); } catch (e) { /* 已存在 */ }
+    try { this.sql.exec(`ALTER TABLE trees ADD COLUMN deco TEXT`); } catch (e) { /* 已存在 */ }
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_tree ON msgs(tree)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS msgs_author ON msgs(author)`);
   }
@@ -112,7 +146,7 @@ export class TreeDB extends DurableObject {
         const uid = rand(12), salt = rand(16);
         let code; do { code = rand(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); } while (this.one(`SELECT code FROM trees WHERE code=?`, code));
         this.sql.exec(`INSERT INTO users VALUES(?,?,?,?,?,?,?)`, uid, uname, nick, salt, await sha(salt + body.pw), code, Date.now());
-        this.sql.exec(`INSERT INTO trees VALUES(?,?,?,?,?,?)`, code, uid, nick + '的圣诞树', body.unlockNow ? 0 : xmasUnlock(), 0, Date.now());
+        this.sql.exec(`INSERT INTO trees(code,owner,name,unlock_at,wall_private,created) VALUES(?,?,?,?,?,?)`, code, uid, nick + '的圣诞树', body.unlockNow ? 0 : xmasUnlock(), 0, Date.now());
         const u = this.one(`SELECT * FROM users WHERE uid=?`, uid);
         return json({ token: await this.newSession(uid), me: this.meOut(u) });
       }
@@ -121,6 +155,7 @@ export class TreeDB extends DurableObject {
         if (this.limit('login:' + ip, 300e3, 10) || this.limit('login:' + uname, 300e3, 8)) return json({ error: '尝试次数太多，请 5 分钟后再试' }, 429);
         const u = this.one(`SELECT * FROM users WHERE uname=?`, uname);
         if (!u || !/^[0-9a-f]{64}$/.test(body.pw || '') || (await sha(u.salt + body.pw)) !== u.hash) return json({ error: '账号或密码不对' }, 401);
+        if (!this.one(`SELECT code FROM trees WHERE code=?`, u.tree)) this.sql.exec(`INSERT INTO trees(code,owner,name,unlock_at,wall_private,created) VALUES(?,?,?,?,?,?)`, u.tree, u.uid, u.nick + '的圣诞树', xmasUnlock(), 0, Date.now()); // 自愈：有账号没树
         return json({ token: await this.newSession(u.uid), me: this.meOut(u) });
       }
       const u = await this.me(req);
@@ -131,6 +166,13 @@ export class TreeDB extends DurableObject {
       }
       if (p[0] === 'me') {
         if (!u) return json({ error: '请先登录' }, 401);
+        if (p[1] === 'deco' && M === 'POST') { // 树主保存 3D 定制配置；deco:null = 恢复默认
+          if (this.limit('deco:' + u.uid, 5e3, 3)) return json({ error: '保存得太快啦，稍等几秒' }, 429);
+          if (body.deco === null) { this.sql.exec(`UPDATE trees SET deco=NULL WHERE code=?`, u.tree); return json({ ok: true, deco: null }); }
+          const d = checkDeco(body.deco); if (typeof d === 'string') return json({ error: d }, 400);
+          this.sql.exec(`UPDATE trees SET deco=? WHERE code=?`, JSON.stringify(d), u.tree);
+          return json({ ok: true, deco: d });
+        }
         if (M === 'GET') return json({ me: this.meOut(u) });
         if (M === 'PATCH') {
           if (body.nick !== undefined) {
@@ -171,7 +213,7 @@ export class TreeDB extends DurableObject {
           if (this.limit('view:' + ip, 60e3, 60)) return json({ error: '刷新太快了' }, 429);
           const owner = this.one(`SELECT nick FROM users WHERE uid=?`, t.owner);
           const rows = this.all(`SELECT * FROM msgs WHERE tree=? ORDER BY ts`, code);
-          return json({ code, name: t.name, ownerNick: owner?.nick || '', isOwner: !!u && u.uid === t.owner, unlockAt: t.unlock_at || 0, now: Date.now(), wallPrivate: !!t.wall_private, messages: rows.map(m => this.view(m, t, u?.uid)) });
+          return json({ code, name: t.name, ownerNick: owner?.nick || '', isOwner: !!u && u.uid === t.owner, unlockAt: t.unlock_at || 0, now: Date.now(), wallPrivate: !!t.wall_private, deco: t.deco ? JSON.parse(t.deco) : null, messages: rows.map(m => this.view(m, t, u?.uid)) });
         }
         if (p[2] === 'msg' && M === 'POST') {
           if (!u) return json({ error: '登录后才能挂祝福哦' }, 401);
@@ -223,6 +265,7 @@ export class TreeDB extends DurableObject {
           if (body.on) { const v = { msg: clean(body.msg, 60) || '网站正在维护中，几分钟后恢复，可以正常浏览', until: Date.now() + Math.min(Number(body.minutes) || 20, 180) * 60e3 }; this.sql.exec(`INSERT OR REPLACE INTO meta(k,v) VALUES('maint',?)`, JSON.stringify(v)); return json({ ok: true, ...v }); }
           this.sql.exec(`DELETE FROM meta WHERE k='maint'`); return json({ ok: true, off: true });
         }
+        if (p[1] === 'orphans' && M === 'GET') return json({ orphans: this.all(`SELECT u.uname, u.created FROM users u LEFT JOIN trees t ON t.code=u.tree WHERE t.code IS NULL`) });
         if (p[1] === 'stats') return json({ users: this.one(`SELECT COUNT(*) c FROM users`).c, trees: this.one(`SELECT COUNT(*) c FROM trees`).c, msgs: this.one(`SELECT COUNT(*) c FROM msgs`).c, msgs24h: this.one(`SELECT COUNT(*) c FROM msgs WHERE ts>?`, Date.now() - 86400e3).c, feedbackOpen: this.one(`SELECT COUNT(*) c FROM feedback WHERE done=0`).c, dbBytes: this.ctx.storage.sql.databaseSize });
         if (p[1] === 'feedback' && M === 'GET') {
           const all = url.searchParams.get('all') === '1';
